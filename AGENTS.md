@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Rentora client
 
-Early-stage equipment-rental platform. Working today: Better Auth email/password sign-up and sign-in, session-aware navbar, `/dashboard` role redirect, and placeholder dashboard pages for all three roles. Still missing: the Express API, equipment/favorites/bookings/payments data, Stripe, and most public pages (see the requirements section at the bottom).
+Equipment-rental platform (Next 16 App Router) talking to a separate Express API in `../rentora-server`. Working today: Better Auth email/password auth, session-aware navbar, `/dashboard` role redirect, owner equipment CRUD (add/edit/delete/availability toggle), public `/equipment` listing with server-side search/filter/sort/pagination, `/equipment/[id]` detail (sign-in gated), and the full Stripe checkout flow (`RentalForm` → `POST /create-checkout-session` → `/rental/success` polling `GET /checkout-session/:id`). Deliberate stubs: `FavoriteButton` and `BookingButton` only toast — `BookingButton` is imported in `EquipmentDetail` but not rendered; `RentalForm` is the real booking UI. Still missing: Google login, JWT wiring, role middleware on API routes, admin approval, favorites, real dashboard data (all dashboards except owner add/my-equipment use `DashboardPlaceholder`), and every homepage section except `Hero` (no footer, categories, reviews yet).
 
 ## Commands
 
@@ -19,14 +19,29 @@ Early-stage equipment-rental platform. Working today: Better Auth email/password
 - `npx next typegen && npx tsc --noEmit` — typecheck. `typegen` must come first: `.next/types` goes stale (it can reference deleted routes) and bare `tsc` then fails on generated files.
 - `npm run build` — production build plus TypeScript; the authoritative verification. There is no test suite and no `typecheck` script.
 - Use npm only (`package-lock.json`). The `cn` dependency requires Node >= 22.
+- `framer-motion` is required by the assignment but **not installed yet**.
 
 ## Structure
 
-- `src/app/layout.tsx` — root `<html>`/`<body>`, Geist fonts, metadata.
-- `src/app/(root)/` — public-site route group. Its `layout.tsx` renders `<Navbar />`; `page.tsx` is `/`. Add new public pages here, not directly under `src/app/`.
-- `src/components/allComponents/` — hand-written page sections (Hero, Navbar).
-- `src/components/ui/` — shadcn-generated primitives. Add more with `npx shadcn add <component>`; `components.json` uses the `base-nova` style.
+- `src/app/layout.tsx` — root `<html>`/`<body>`, Geist fonts, metadata, sonner `<Toaster />`.
+- Route groups: `(root)` = public site (its `layout.tsx` renders `<Navbar />`; `page.tsx` is `/`; add public pages here, not directly under `src/app/`); `(Auth)` = `/sign-in`, `/sign-up` (capital A — three groups, three casings); `(dashboard)` = all role dashboards.
+- `src/app/(dashboard)/dashboard/route.ts` — `GET /dashboard` resolves the session and redirects to `roles.ts`'s `getDashboardPath(role)`.
+- `src/app/api/auth/[...all]/route.ts` — Better Auth handler.
+- `src/lib/` — `auth.ts` (server config + Mongo adapter), `auth-client.ts`, `roles.ts`, `fetch.ts` (equipment types, API reads, URL filter parsing), `action.ts` (owner server actions).
+- `src/components/equipment/` — public listing/detail/booking UI; `src/components/Dashboard/` — sidebar + owner tools; `src/components/allComponents/` — Hero, Navbar; `src/components/ui/` — shadcn primitives (add with `npx shadcn add <component>`; `components.json` style is `base-nova`).
+- `src/hooks/use-equipment-query.ts` — writes listing filters to the URL query string.
 - Path alias `@/*` → `src/*`.
+
+## How data flows (read before adding features)
+
+- Two paths to Express: **public reads** fetch directly from server components/hooks via `src/lib/fetch.ts`; **owner mutations** go through Next server actions in `src/lib/action.ts` (`"use server"`), which re-derive the owner's email/role from the Better Auth session before calling Express. Keep it that way — never trust client-supplied `ownerId`/`role`/amounts.
+- Base URL: `NEXT_PUBLIC_API_URL` env var, exposed as `API_BASE_URL` in `fetch.ts` (falls back to `http://localhost:5000`).
+- **No JWT is sent anywhere yet**: nothing in `src/` sets an Authorization header, and the backend's `verifyToken` middleware exists but is mounted on no route. Better Auth session cookies are not JWTs (see requirements).
+- Google sign-in/sign-up buttons exist in the `(Auth)` pages but `auth.ts` has no `socialProviders` and no JWT plugin — Google login fails until both are added. Also still pending: the dead `/forgot-password` link in sign-in, a post-signup redirect to `/sign-in`, and password complexity rules (none exist).
+- `/equipment/[id]` is a server component that `redirect("/sign-in")` when there is no session; `EquipmentCard` sends guests to `/sign-in`.
+- Listing filters are URL state: `useEquipmentQuery` writes the query string, the page parses `searchParams` with `parseEquipmentFilters`, and `getEquipmentList` runs search/filter/sort/pagination in MongoDB. Never filter client-side. Page size 9 (`EQUIPMENT_PAGE_SIZE`).
+- The DB contains **legacy category spellings** from older forms; normalize via `LEGACY_CATEGORY_ALIASES` in `fetch.ts` instead of writing new spellings.
+- Equipment images are remote ImgBB URLs rendered with a plain `<img>` (error-fallback) in `EquipmentImage.tsx` — see Next.js 16 notes on why not `next/image`.
 
 ## UI stack gotchas
 
@@ -38,36 +53,31 @@ Early-stage equipment-rental platform. Working today: Better Auth email/password
 
 ## Next.js 16 specifics
 
-- `cacheComponents`, `partialPrefetching`, and `reactCompiler` are enabled in `next.config.ts`. Data is dynamic by default: put dynamic reads inside `<Suspense>` and opt into caching with `use cache` plus `cacheLife`/`cacheTag`. `runtime = "edge"` is unsupported with Cache Components.
+- `cacheComponents`, `partialPrefetching`, and `reactCompiler` are enabled in `next.config.ts`; `experimental.serverActions.bodySizeLimit` is `10mb` (equipment image uploads go through a Server Action) — don't lower it.
+- Data is dynamic by default: put dynamic reads inside `<Suspense>` and opt into caching with `use cache` plus `cacheLife`/`cacheTag`. `runtime = "edge"` is unsupported with Cache Components.
 - Route props use generated global helpers (`LayoutProps<"/">`, `PageProps<"/route">`) — never import them; they exist after `next typegen`, `next dev`, or `next build`.
-- Images are local files in `public/` referenced by literal filename. No `images.remotePatterns` is configured, so remote `next/image` URLs need a config change first.
+- No `images.remotePatterns` is configured: `next/image` only accepts files in `public/`. Remote equipment images therefore use plain `<img>` — do not "fix" them to `next/image` without adding config.
 
 ## Backend repo (`../rentora-server`)
 
-The Express API is a **separate repo/folder**, `D:\project\Assaignment 9\rentora-server`.
-It is not inside this Next app and `npm run dev` here does not start it.
+Separate Express app at `D:\project\Assaignment 9\rentora-server`; `npm run dev` here does not start it.
 
-- ESM (`"type": "module"`), Express 5, `mongodb` driver 7, `cors`, `dotenv`.
-  JWT, Stripe, and ImgBB packages are **not** installed yet.
-- Everything currently lives in `index.js`: `cors()` with no origin allow-list,
-  `express.json()`, a Mongo client that connects to db `rentora` at import time
-  (`connectToMongoDB`), `GET /` returning "Hello, World!", listening on
-  `PORT || 5000`. Its `.env` only has `MONGODB_URI` today.
-- No `dev`/`start` script yet — run `node index.js` (or `node --watch index.js`).
-- Same MongoDB database (`rentora`) and same `user` collection the Next app's
-  Better Auth adapter writes to, so both processes must use the same
-  `MONGODB_URI`. Never duplicate the auth collections from Express.
-- When growing it, split `index.js` into `config/`, `middlewares/`, `routes/`,
-  `controllers/`, `utils/` while keeping `connectToMongoDB` and the `rentora` db
-  handle working. Tighten CORS to the Next dev origin(s) and add a JSON error
-  handler before exposing real endpoints.
+- ESM, Express 5, `mongodb` 7, `cors`, `dotenv`, `jose` (JWT), `stripe`. Run with **its own** `npm run dev` (`node --watch index.js`) or `npm start`.
+- Split into `config/{db,stripe}.js`, `controllers/`, `middlewares/auth.js`, `routes/`, `services/`, `utils/`.
+- Endpoints: `GET/POST /all-equipments`, `GET/PATCH/DELETE /all-equipments/:id`, `GET /all-equipments/:id/availability`, `POST /upload-image`, `POST /create-checkout-session`, `GET /checkout-session/:sessionId`, Stripe webhook, `GET /all-users` + `PATCH /all-users/:id/role` (admin only — guarded by an `adminEmail` MongoDB re-check until `verifyToken`/`verifyAdmin` are mounted).
+- The webhook router is mounted **before** `express.json()` in `index.js` — Stripe signature verification needs the raw body. Don't reorder. Config imports also run before the DB connection (Stripe env validation fails fast).
+- Booking is substantially implemented: checkout validates quantity/dates/availability server-side; the signature-verified webhook saves the rental idempotently (`rentalService` upserts by Stripe session; overbooked payments become `needs_review`); totals come from `session.amount_total`.
+- `middlewares/auth.js` exports `verifyToken` (Better Auth JWKS via `jose`) but **no route uses it yet**, and `verifyRenter`/`verifyOwner`/`verifyAdmin` don't exist — role middleware is the next backend task.
+- Its `.env` keys: `MONGODB_URI`, `IMGBB_API_KEY`, `CORS_ORIGIN`, `CLIENT_URL`, `PORT`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. CORS is still bare `cors()` with no allow-list; `CORS_ORIGIN`/`CLIENT_URL` are not read yet.
+- Same MongoDB database (`rentora`) and same `user` collection Better Auth here writes to — both processes must share `MONGODB_URI`. Never duplicate the auth collections from Express.
+- **Schema divergence to flag, not silently propagate:** backend collections are `equipments` and `rentals`, and equipment references owners by `ownerEmail`/`ownerName`, while the requirements below specify `equipment`/`bookings`/`payments` and `ownerId`. Requirements win eventually, but changing it touches both repos — confirm before migrating.
 
 ## Rentora — assignment requirements (condensed source of truth)
 
 When asked to build a feature, implement it against this section, keep the existing
 auth/dashboard code working, and tick or add checklist items as work lands. If a
-requirement here conflicts with the current code, the requirement wins — but flag
-the change instead of silently rewriting large parts of the app.
+requirement here conflicts with the current code, the requirement wins — but flag the
+change instead of silently rewriting large parts of the app.
 
 **Stack**
 - Frontend: Next 16 App Router, TypeScript, Tailwind v4, shadcn (Base UI), Framer Motion, sonner toasts.
@@ -110,10 +120,11 @@ payments have `bookingId`, `stripeSessionId`, `stripePaymentIntentId`, `amount`.
 
 **Progress checklist (keep updated)**
 - [x] Better Auth email/password, `role` additional field, sign-in/sign-up UI, session-aware navbar, `/dashboard` role redirect, dashboard shells
-- [ ] JWT plugin + Google provider + password rules (uppercase, lowercase, 6+) + redirect to `/sign-in` after signup + remove the dead forgot-password link
-- [ ] Express app, Mongo connection, JWT/role middleware, env wiring — skeleton exists in `../rentora-server` (`index.js`: Express 5 + Mongo `rentora`, equipment GET/POST/PATCH/DELETE, image upload). JWT/role middleware still pending.
-- [ ] Equipment CRUD + admin approval + public list (search/filter/sort/pagination) + details page — owner create/update/delete and availability toggle done; admin approval, public list and details pending
-- [ ] Favorites, booking validation, Stripe Checkout + webhook
-- [ ] Customer / owner / admin dashboards with real data, analytics + charts
-- [ ] Homepage sections, footer, `/equipment`, loading/error/404 states, responsive + animation pass
-
+- [x] Express app split into `config/`/`controllers/`/`middlewares/`/`routes/`/`services/`, dev/start scripts, Mongo connection, env wiring, equipment CRUD + availability + image upload
+- [x] Public equipment list (server-side search/filter/sort/pagination via `getEquipmentList`), detail page (sign-in gated), owner add/edit/delete + availability toggle
+- [x] Stripe Checkout (`create-checkout-session`), `/rental/success` status page, signature-verified idempotent webhook saving rentals with server-computed totals, availability re-check at checkout
+- [ ] JWT plugin + Google provider (buttons exist but `auth.ts` configures neither) + password rules (uppercase, lowercase, 6+) + redirect to `/sign-in` after signup + remove the dead forgot-password link
+- [ ] Mount `verifyToken` on API routes, add `verifyRenter`/`verifyOwner`/`verifyAdmin`, send the JWT from the client, tighten CORS to the Next origin
+- [ ] Admin approval endpoints + admin approval UI (creations are auto-`pending`; no approval route exists yet); favorites collection/API (buttons are stubs)
+- [ ] Customer / owner / admin dashboards with real data (done: owner add-equipment/my-equipment, admin all-users with role dropdown; the rest still `DashboardPlaceholder`), analytics + charts
+- [ ] Homepage banner, featured equipment, categories, why-choose-us, reviews, footer, Framer Motion, `/equipment` polish, loading/empty/404/error states, profile editing for all roles

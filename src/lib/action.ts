@@ -5,10 +5,12 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import {
   API_BASE_URL,
+  type AdminUser,
   type Equipment,
   type EquipmentInput,
   type EquipmentUpdateInput,
 } from "@/lib/fetch"
+import { isUserRole, type UserRole } from "@/lib/roles"
 
 export type ActionResult<T = null> =
   | { success: true; data: T; message?: string }
@@ -43,6 +45,25 @@ async function getOwner() {
     email: session.user.email,
     name: session.user.name ?? "",
   }
+}
+
+/**
+ * Reads the signed-in admin from Better Auth.
+ * The email comes from the session, so the browser cannot fake it, and
+ * Express re-checks the admin role in MongoDB before doing anything.
+ */
+async function getAdminEmail() {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session?.user?.email) {
+    throw new Error("Please sign in to continue.")
+  }
+
+  if (session.user.role !== "admin") {
+    throw new Error("Only admin accounts can manage users.")
+  }
+
+  return session.user.email
 }
 
 /** POST /all-equipments — add a new equipment for the signed-in owner. */
@@ -281,5 +302,73 @@ export async function uploadEquipmentImageAction(
       success: false,
       message: getErrorMessage(error),
     }
+  }
+}
+
+/** GET /all-users — every registered account, for the admin dashboard. */
+export async function getAllUsersAction(): Promise<ActionResult<AdminUser[]>> {
+  try {
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/all-users?adminEmail=${encodeURIComponent(adminEmail)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load users.",
+      }
+    }
+
+    return { success: true, data: (data as AdminUser[]) ?? [] }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/** PATCH /all-users/:id/role — promote or demote one account (admin only). */
+export async function changeUserRoleAction(
+  userId: string,
+  role: UserRole
+): Promise<ActionResult<AdminUser>> {
+  try {
+    if (!userId) {
+      return { success: false, message: "Missing user id." }
+    }
+
+    if (!isUserRole(role)) {
+      return { success: false, message: "Invalid role." }
+    }
+
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/all-users/${encodeURIComponent(userId)}/role`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role, adminEmail }),
+        cache: "no-store",
+      }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to change the role.",
+      }
+    }
+
+    return { success: true, data: data as AdminUser }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
   }
 }

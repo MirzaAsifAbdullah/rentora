@@ -1,3 +1,5 @@
+import type { UserRole } from "@/lib/roles"
+
 export const EQUIPMENT_CATEGORIES = [
   { value: "construction", label: "Construction & Heavy Equipment" },
   { value: "power-tools", label: "Power Tools" },
@@ -72,6 +74,16 @@ export type EquipmentInput = {
 /** The fields an owner may change from the "My Equipment" table. */
 export type EquipmentUpdateInput = Partial<EquipmentInput> & {
   isAvailable?: boolean
+}
+
+/** A registered account as shown on the admin "All Users" page. */
+export type AdminUser = {
+  _id: string
+  name: string
+  email: string
+  role: UserRole
+  image: string
+  createdAt: string | null
 }
 
 /** Base URL of the Express server. */
@@ -176,10 +188,7 @@ function isEquipmentCategory(value: string): value is EquipmentCategory {
   return CATEGORY_VALUES.has(value)
 }
 
-/**
- * Resolves a stored category (including legacy spellings) to a canonical
- * category. Returns `null` for values that are not recognised at all.
- */
+
 export function normalizeEquipmentCategory(
   value: string
 ): EquipmentCategory | null {
@@ -332,11 +341,6 @@ export async function getEquipments(
   }))
 }
 
-/**
- * GET /all-equipments?paginate=true — server-side search, filters, sorting and
- * pagination. The Express API owns the query so the browser never downloads
- * the whole collection just to filter it.
- */
 export async function getEquipmentList(
   filters: EquipmentFilters
 ): Promise<EquipmentListResponse> {
@@ -421,8 +425,6 @@ export type EquipmentAvailability = {
 
 /**
  * GET /all-equipments/:id/availability
- * Availability is based on overlapping paid rentals for the chosen dates, not
- * on who the customer is, so repeat rentals are allowed when stock is free.
  */
 export async function getEquipmentAvailability(
   id: string,

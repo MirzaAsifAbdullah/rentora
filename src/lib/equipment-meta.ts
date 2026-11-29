@@ -47,12 +47,7 @@ export const EQUIPMENT_CATEGORY_TONES: Record<EquipmentCategory, string> = {
     "bg-zinc-100 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-500/15 dark:text-zinc-300 dark:hover:bg-zinc-500/25",
 }
 
-/**
- * Small approval-status hint shown under the equipment name.
- * Owners can only read this status: moving a listing between pending,
- * approved and rejected is an admin action.
- * TODO(admin): wire the admin approval controls when the admin dashboard lands.
- */
+
 export const EQUIPMENT_STATUS_HINTS: Record<
   EquipmentStatus,
   { label: string; className: string }
