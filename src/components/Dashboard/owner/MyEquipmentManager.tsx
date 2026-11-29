@@ -634,8 +634,7 @@ function DateRangeMenu({
   const current = DATE_RANGES.find((range) => range.value === value)
 
   return (
-    // TODO(api): move this date-range filter into the /all-equipments query
-    // (MongoDB) once the API supports server-side date filtering.
+    // TODO(api): move this date-range filter into the /all-equipments query once MongoDB supports it.
     <DropdownMenu>
       <DropdownMenuTrigger className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-background px-4 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
         <CalendarIcon className="size-4 text-muted-foreground" />

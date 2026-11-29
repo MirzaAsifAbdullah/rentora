@@ -38,8 +38,7 @@ export default function SignInPage() {
 
       let role: unknown = data?.user?.role;
 
-      // Fall back to the session endpoint if the sign-in response
-      // does not include the additional role field.
+      // Fall back to the session endpoint when the sign-in response omits the role field.
       if (!role) {
         const sessionResult = await authClient.getSession();
         role = sessionResult.data?.user?.role;

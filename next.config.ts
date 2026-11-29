@@ -2,14 +2,14 @@ import type { NextConfig } from "next";
 
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* Next.js configuration options */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
     // devIndicators: false,
   experimental: {
     serverActions: {
-      // Equipment images are sent to a Server Action before being forwarded to ImgBB.
+      // Body raised to 10mb because equipment images upload through a Server Action.
       bodySizeLimit: "10mb",
     },
   },

@@ -10,11 +10,7 @@ type FavoriteButtonProps = {
   equipmentName: string
 }
 
-/**
- * Favourites are stored per customer, so the button routes guests to sign in.
- * The favourites collection/API is not wired up yet; signed-in users get a
- * clear message instead of a silent no-op.
- */
+/* Guests go to sign in; the favourites API is not wired up yet, so signed-in users get a message. */
 export function FavoriteButton({ equipmentName }: FavoriteButtonProps) {
   const router = useRouter()
   const { data: session, isPending } = authClient.useSession()

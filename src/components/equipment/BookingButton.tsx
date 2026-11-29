@@ -8,10 +8,7 @@ type BookingButtonProps = {
   disabled?: boolean
 }
 
-/**
- * The bookings/payments API is not live yet, so this stays an honest CTA
- * instead of pretending to create a booking.
- */
+/* The bookings API is not live yet, so this stays an honest CTA. */
 export function BookingButton({
   equipmentName,
   disabled = false,

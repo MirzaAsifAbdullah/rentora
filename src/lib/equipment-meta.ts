@@ -1,9 +1,6 @@
 import type { EquipmentCategory, EquipmentStatus } from "@/lib/fetch"
 
-/**
- * Compact labels used by dashboard tables, where the long labels from
- * EQUIPMENT_CATEGORIES do not fit inside a pill.
- */
+/* Compact labels for dashboard tables, where the full category labels do not fit in a pill. */
 export const EQUIPMENT_CATEGORY_SHORT_LABELS: Record<
   EquipmentCategory,
   string

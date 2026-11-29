@@ -15,11 +15,7 @@ type UpdateOptions = {
   replace?: boolean
 }
 
-/**
- * Writes the equipment filters into the URL. The server page reads
- * `searchParams`, so the Express API always receives the current query and
- * the browser never filters a full in-memory list.
- */
+/* Writes the filters into the URL so the server page always sends the current query to Express. */
 export function useEquipmentQuery(filters: EquipmentFilters) {
   const router = useRouter()
   const pathname = usePathname()

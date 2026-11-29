@@ -10,17 +10,13 @@ type EquipmentImageProps = {
   className?: string
 }
 
-/**
- * Remote ImgBB/Unsplash URLs are not configured in `next.config.ts`, so the
- * listing uses a plain <img> with a graceful fallback for broken links.
- */
+/* Remote URLs are not in next.config.ts, so this uses a plain <img> with a broken-link fallback. */
 export function EquipmentImage({ src, alt, className }: EquipmentImageProps) {
   const imageRef = useRef<HTMLImageElement>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const failed = !src || failedSrc === src
 
-  // The image can fail before React hydrates, in which case `onError` never
-  // fires. Check the already-loaded element once it mounts.
+  // The image can fail before hydration, when onError never fires, so check it on mount.
   useEffect(() => {
     const image = imageRef.current
 

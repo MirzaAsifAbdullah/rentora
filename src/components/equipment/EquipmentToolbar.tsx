@@ -26,8 +26,7 @@ type EquipmentToolbarProps = {
 
 export function EquipmentToolbar({ filters }: EquipmentToolbarProps) {
   const { update, isPending } = useEquipmentQuery(filters)
-  // Keyed by the parent on the serialised filters, so the field re-initialises
-  // from the URL after a navigation.
+  // Keyed by the parent on the serialised filters so the field re-initialises from the URL.
   const [search, setSearch] = useState(filters.search)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 

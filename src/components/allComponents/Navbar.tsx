@@ -42,7 +42,7 @@ function getAccountLinks(role: unknown) {
   ];
 }
 
-// User Avatar Component
+// Avatar shown when a user is signed in.
 function UserAvatar({
   name,
   image,
@@ -90,12 +90,7 @@ function UserAvatar({
   );
 }
 
-// Main Navbar Component
-//
-// `usePathname` suspends on dynamic routes that are not prerendered (for
-// example /equipment/[id] with Cache Components). Keeping the hook in a child
-// component lets the root layout stream the navbar instead of blocking the
-// route; the fallback is the solid variant, which is what non-home pages use.
+// usePathname suspends on non-prerendered dynamic routes, so the hook lives in a child the layout can stream.
 function NavbarWithPathname() {
   const pathname = usePathname();
 

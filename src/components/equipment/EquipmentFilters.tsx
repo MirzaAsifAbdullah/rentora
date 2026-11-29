@@ -29,8 +29,7 @@ export function EquipmentFilters({
 }: EquipmentFiltersProps) {
   const { update, reset, isPending } = useEquipmentQuery(filters)
 
-  // The parent keys this component by the serialised filters, so the text
-  // fields re-initialise from the URL after every navigation.
+  // The parent keys this component by the serialised filters, so the fields re-init from the URL.
   const [location, setLocation] = useState(filters.location)
   const [minPrice, setMinPrice] = useState(filters.minPrice)
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice)
@@ -42,10 +41,7 @@ export function EquipmentFilters({
     maxPrice.trim() !== filters.maxPrice
   const canClear = activeCount > 0 || hasDraftText
 
-  /**
-   * Includes text that has been typed but not blurred yet, so toggling a
-   * checkbox never discards a half-entered location or price range.
-   */
+  /* Includes text typed but not blurred yet, so a checkbox toggle never discards it. */
   function draftTextFilters() {
     return {
       location: location.trim(),

@@ -8,6 +8,7 @@ import {
   type AdminUser,
   type Equipment,
   type EquipmentInput,
+  type EquipmentStatus,
   type EquipmentUpdateInput,
 } from "@/lib/fetch"
 import { isUserRole, type UserRole } from "@/lib/roles"
@@ -26,10 +27,7 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong."
 }
 
-/**
- * Reads the signed-in user from Better Auth.
- * The email is taken from the session, so the browser cannot fake it.
- */
+/* Reads the signed-in user from Better Auth; the email comes from the session, so the browser cannot fake it. */
 async function getOwner() {
   const session = await auth.api.getSession({ headers: await headers() })
 
@@ -47,11 +45,7 @@ async function getOwner() {
   }
 }
 
-/**
- * Reads the signed-in admin from Better Auth.
- * The email comes from the session, so the browser cannot fake it, and
- * Express re-checks the admin role in MongoDB before doing anything.
- */
+/* Reads the signed-in admin from Better Auth; Express re-checks that role in MongoDB before doing anything. */
 async function getAdminEmail() {
   const session = await auth.api.getSession({ headers: await headers() })
 
@@ -169,8 +163,7 @@ export async function updateEquipmentAction(
 
     const owner = await getOwner()
 
-    // Only whitelisted fields are forwarded. The owner email comes from the
-    // session and `status` is intentionally not editable by owners.
+    // Only whitelisted fields are forwarded; the owner email comes from the session and status is not editable by owners.
     const changes: Record<string, unknown> = {}
 
     for (const field of EQUIPMENT_UPDATE_FIELDS) {
@@ -368,6 +361,159 @@ export async function changeUserRoleAction(
     }
 
     return { success: true, data: data as AdminUser }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/** GET /admin-equipments — every listing, whatever its status (admin only). */
+export async function getAllEquipmentsAdminAction(): Promise<
+  ActionResult<Equipment[]>
+> {
+  try {
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-equipments?adminEmail=${encodeURIComponent(adminEmail)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load equipment.",
+      }
+    }
+
+    return { success: true, data: (data as Equipment[]) ?? [] }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/* PATCH /admin-equipments/:id/status — approve or reject a listing; the only path that ever changes status. */
+export async function changeEquipmentStatusAction(
+  id: string,
+  status: EquipmentStatus
+): Promise<ActionResult<Equipment>> {
+  try {
+    if (!id) {
+      return { success: false, message: "Missing equipment id." }
+    }
+
+    if (status !== "pending" && status !== "approved" && status !== "rejected") {
+      return { success: false, message: "Invalid status." }
+    }
+
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status, adminEmail }),
+        cache: "no-store",
+      }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to change the status.",
+      }
+    }
+
+    return { success: true, data: data as Equipment }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/** PATCH /admin-equipments/:id — admin edit of listing details. */
+export async function adminUpdateEquipmentAction(
+  id: string,
+  input: EquipmentUpdateInput
+): Promise<ActionResult<Equipment>> {
+  try {
+    if (!id) {
+      return { success: false, message: "Missing equipment id." }
+    }
+
+    const adminEmail = await getAdminEmail()
+
+    // Only whitelisted fields are forwarded; `status` is not one of them.
+    const changes: Record<string, unknown> = {}
+
+    for (const field of EQUIPMENT_UPDATE_FIELDS) {
+      if (input[field] !== undefined) {
+        changes[field] = input[field]
+      }
+    }
+
+    if (Object.keys(changes).length === 0) {
+      return { success: false, message: "There is nothing to update." }
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...changes, adminEmail }),
+        cache: "no-store",
+      }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to update the equipment.",
+      }
+    }
+
+    return { success: true, data: data as Equipment }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/** DELETE /admin-equipments/:id — remove any listing (admin only). */
+export async function adminDeleteEquipmentAction(
+  id: string
+): Promise<ActionResult<null>> {
+  try {
+    if (!id) {
+      return { success: false, message: "Missing equipment id." }
+    }
+
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}?adminEmail=${encodeURIComponent(adminEmail)}`,
+      { method: "DELETE", cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to delete the equipment.",
+      }
+    }
+
+    return { success: true, data: null }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }

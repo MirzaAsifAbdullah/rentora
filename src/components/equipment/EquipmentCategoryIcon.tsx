@@ -19,10 +19,7 @@ type EquipmentCategoryIconProps = {
   className?: string
 }
 
-/**
- * Renders the icon for a category with a plain switch so React sees a stable
- * component instead of a component reference selected during render.
- */
+/* A plain switch keeps the component stable instead of picking one during render. */
 export function EquipmentCategoryIcon({
   category,
   className,

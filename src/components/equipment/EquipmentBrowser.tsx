@@ -13,11 +13,7 @@ type EquipmentBrowserProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-/**
- * The URL is the single source of truth for the listing. This component reads
- * `searchParams`, normalises them and passes the same object to the client
- * controls (which write the URL) and the server results (which query Express).
- */
+/* The URL is the single source of truth for the listing filters. */
 export async function EquipmentBrowser({
   searchParams,
 }: EquipmentBrowserProps) {

@@ -34,8 +34,7 @@ export function RentalForm({
   const [instructions, setInstructions] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
-  // Availability for the selected dates. `null` means it has not been
-  // checked yet, so the form falls back to the equipment's total stock.
+  // null means availability has not been checked yet, so we fall back to total stock.
   const [dateAvailability, setDateAvailability] =
     useState<EquipmentAvailability | null>(null)
   const [availabilityError, setAvailabilityError] = useState<{
@@ -86,21 +85,17 @@ export function RentalForm({
     : availableQuantity
   const canRent = maxQuantity > 0
 
-  // Keep the value the user sees (and pays for) inside the free quantity,
-  // without an extra state update effect.
+  // Keep the visible value inside the free quantity without an extra state update.
   const quantityLimit = Math.max(1, maxQuantity)
   const effectiveQuantity = Math.max(1, Math.min(quantity, quantityLimit))
 
   const totalPrice = price * rentalUnits * effectiveQuantity
 
-  // A request is in flight when the dates are valid, no result for those dates
-  // exists yet, and the last request did not fail.
+  // A request is in flight while the dates are valid, no result exists yet and the last one did not fail.
   const checkingAvailability =
     hasValidDates && !availabilityMatchesDates && !availabilityErrorForDates
 
-  // Ask the backend how many units are free for the chosen dates. This is what
-  // keeps the quantity selector inside the real availability and lets the same
-  // customer rent the same equipment again when stock is free.
+  // Ask the backend how many units are free for the chosen dates so the quantity stays inside real availability.
   useEffect(() => {
     if (!hasValidDates) {
       return

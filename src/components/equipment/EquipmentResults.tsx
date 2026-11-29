@@ -24,8 +24,7 @@ export async function EquipmentResults({ filters }: EquipmentResultsProps) {
     auth.api.getSession({ headers: requestHeaders }),
   ])
 
-  // A session lookup failure should only downgrade the card links to the
-  // signed-out state; it must never hide an otherwise healthy listing.
+  // A failed session lookup only downgrades the links, it never hides a listing.
   if (listResult.status === "rejected") {
     return <EquipmentErrorState filters={filters} />
   }

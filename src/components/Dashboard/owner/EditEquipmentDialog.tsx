@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { updateEquipmentAction } from "@/lib/action"
+import { updateEquipmentAction, type ActionResult } from "@/lib/action"
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_CONDITIONS,
@@ -73,12 +73,18 @@ function toFormState(equipment: Equipment): FormState {
 
 type EditEquipmentDialogProps = {
   equipment: Equipment
+  /* Where the form is saved: owners keep the default action, the admin page passes its own. */
+  saveAction?: (
+    id: string,
+    input: EquipmentUpdateInput
+  ) => Promise<ActionResult<Equipment>>
   onClose: () => void
   onSaved: (equipment: Equipment) => void
 }
 
 export function EditEquipmentDialog({
   equipment,
+  saveAction = updateEquipmentAction,
   onClose,
   onSaved,
 }: EditEquipmentDialogProps) {
@@ -144,7 +150,7 @@ export function EditEquipmentDialog({
     setSaving(true)
 
     try {
-      const result = await updateEquipmentAction(equipment._id, payload)
+      const result = await saveAction(equipment._id, payload)
 
       if (!result.success) {
         toast.error(result.message)
@@ -311,8 +317,7 @@ export function EditEquipmentDialog({
             </Field>
 
             <Field label="Image URL" htmlFor="edit-image" required>
-              {/* TODO(upload): add an "upload new image" button here that reuses
-                  uploadEquipmentImageAction, the same way the add-equipment page does. */}
+              {/* TODO(upload): add an "upload new image" button here, the same way the add-equipment page does. */}
               <div className="flex items-center gap-2">
                 <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/40">
                   {form.image.trim() ? (

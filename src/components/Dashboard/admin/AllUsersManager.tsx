@@ -35,8 +35,7 @@ import { changeUserRoleAction, getAllUsersAction } from "@/lib/action"
 import type { AdminUser } from "@/lib/fetch"
 import { USER_ROLES, type UserRole } from "@/lib/roles"
 
-// How each role is shown in the table. Admins stand out in red,
-// owners in the brand green and customers stay neutral.
+// Admins show in red, owners in brand green, customers stay neutral.
 const ROLE_META: Record<UserRole, { label: string; badgeClassName: string }> = {
   customer: {
     label: "Customer",
@@ -289,19 +288,13 @@ function RoleMenu({
   )
 }
 
-/**
- * The profile picture stored on the user document (`image` field). Accounts
- * created by email/password have no picture, and links can break, so it falls
- * back to the same initials circle as before. Remote URLs are not configured
- * in `next.config.ts`, so this uses a plain <img> like the rest of the app.
- */
+/* The profile picture from the user document; it falls back to the initials circle when there is none or the link breaks. */
 function UserAvatar({ user }: { user: AdminUser }) {
   const imageRef = useRef<HTMLImageElement>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const image = user.image
 
-  // The picture can fail before React hydrates (onError never fires then),
-  // so check the already-loaded element once it mounts.
+  // The picture can fail before hydration, when onError never fires, so check it on mount.
   useEffect(() => {
     const element = imageRef.current
 

@@ -22,7 +22,7 @@ type EquipmentPageProps = {
   }>;
 };
 
-// Await searchParams inside this component
+// searchParams is awaited inside this component.
 async function EquipmentContent({
   searchParams,
 }: EquipmentPageProps) {

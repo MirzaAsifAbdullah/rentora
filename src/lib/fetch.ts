@@ -102,11 +102,7 @@ export const EQUIPMENT_SORT_OPTIONS = [
 
 export type EquipmentSort = (typeof EQUIPMENT_SORT_OPTIONS)[number]["value"]
 
-/**
- * The URL-backed state of the public equipment listing. Every value is kept
- * as a string so the exact same shape can be parsed from `searchParams` and
- * serialised back into a query string.
- */
+/* URL-backed state of the public listing; every value is a string so it round-trips through searchParams. */
 export type EquipmentFilters = {
   search: string
   categories: EquipmentCategory[]
@@ -138,11 +134,7 @@ const SORT_VALUES = new Set<string>(
   EQUIPMENT_SORT_OPTIONS.map((option) => option.value)
 )
 
-/**
- * Category values written by older versions of the owner form. They are kept
- * in the database, so the UI normalises them instead of showing an unknown
- * category or excluding those listings from a filter.
- */
+/* Category values written by older versions of the owner form; still in the database, so the UI normalises them. */
 export const LEGACY_CATEGORY_ALIASES: Record<string, EquipmentCategory> = {
   electronics: "other",
   "tools-equipment": "power-tools",
@@ -232,10 +224,7 @@ export function parseEquipmentFilters(
   }
 }
 
-/**
- * Serialises the filters into the query string used by both the public page
- * URL and the Express `/all-equipments` request.
- */
+/* Serialises the filters into the query string used by the page URL and the Express request. */
 export function buildEquipmentSearchParams(filters: EquipmentFilters) {
   const params = new URLSearchParams()
 
@@ -278,11 +267,7 @@ export function buildEquipmentSearchParams(filters: EquipmentFilters) {
   return params
 }
 
-/**
- * Same query string as `buildEquipmentSearchParams`, but expands a canonical
- * category into the legacy values stored by older listings so the filter does
- * not silently hide them.
- */
+/* Same as buildEquipmentSearchParams but expands a category into the legacy values older listings stored. */
 export function buildEquipmentApiSearchParams(filters: EquipmentFilters) {
   const params = buildEquipmentSearchParams(filters)
 
@@ -313,11 +298,7 @@ export function countActiveFilters(filters: EquipmentFilters) {
   )
 }
 
-/**
- * GET /all-equipments
- * Without an email it returns approved equipment (public marketplace).
- * With an email it returns every listing owned by that owner.
- */
+/* Without an email it returns approved equipment (public marketplace); with one it returns that owner's listings. */
 export async function getEquipments(
   ownerEmail?: string
 ): Promise<Equipment[]> {
@@ -361,8 +342,7 @@ export async function getEquipmentList(
     | EquipmentListResponse
     | Equipment[]
 
-  // Keep the page usable if an older backend (which returns an array) is
-  // still running while the new query support is being deployed.
+  // Keep the page usable if an older backend still returns a plain array.
   if (Array.isArray(data)) {
     const items = data.map((equipment) => ({
       ...equipment,
@@ -423,9 +403,7 @@ export type EquipmentAvailability = {
   endDate: string
 }
 
-/**
- * GET /all-equipments/:id/availability
- */
+/* GET /all-equipments/:id/availability */
 export async function getEquipmentAvailability(
   id: string,
   startDate: string,
