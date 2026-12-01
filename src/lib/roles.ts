@@ -12,9 +12,8 @@ export function isUserRole(value: unknown): value is UserRole {
 }
 
 export function getDashboardPath(role: unknown): string {
-  return `/dashboard/${isUserRole(role) ? role : DEFAULT_ROLE}`
+  return `/dashboard/${isUserRole(role) ? role : DEFAULT_ROLE}/overview`
 }
-
 export function getProfilePath(role: unknown): string {
   return `${getDashboardPath(role)}/profile`
 }
