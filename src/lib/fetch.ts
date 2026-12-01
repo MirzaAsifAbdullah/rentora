@@ -127,6 +127,15 @@ export type AdminStats = {
   allTimeCount: number
 }
 
+export type OwnerStats = {
+  todayAmount: number
+  todayCount: number
+  allTimeAmount: number
+  allTimeCount: number
+  liveCount: number
+  pendingCount: number
+}
+
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 ).replace(/\/+$/, "")

@@ -12,6 +12,7 @@ import {
   type EquipmentInput,
   type EquipmentStatus,
   type EquipmentUpdateInput,
+  type OwnerStats,
   type RentalBookingStatus,
 } from "@/lib/fetch"
 import { isUserRole, type UserRole } from "@/lib/roles"
@@ -608,6 +609,30 @@ export async function getAdminStatsAction(): Promise<ActionResult<AdminStats>> {
     }
 
     return { success: true, data: data as AdminStats }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function getOwnerStatsAction(): Promise<ActionResult<OwnerStats>> {
+  try {
+    const owner = await getOwner()
+
+    const response = await fetch(
+      `${API_BASE_URL}/owner-stats?ownerEmail=${encodeURIComponent(owner.email)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load stats.",
+      }
+    }
+
+    return { success: true, data: data as OwnerStats }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }

@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  UserRound,
   X,
 } from "lucide-react";
 
@@ -24,7 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { authClient } from "@/lib/auth-client";
-import { getDashboardPath, getProfilePath } from "@/lib/roles";
+import { getDashboardPath } from "@/lib/roles";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -35,7 +34,6 @@ const navLinks = [
 
 function getAccountLinks(role: unknown) {
   return [
-    { name: "Profile", href: getProfilePath(role), icon: UserRound },
     { name: "Dashboard", href: getDashboardPath(role), icon: LayoutDashboard },
   ];
 }

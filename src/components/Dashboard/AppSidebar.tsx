@@ -1,16 +1,17 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import {
   Bike,
   Boxes,
-  ChartColumn,
   ClipboardList,
   Heart,
   Home,
   LayoutDashboard,
+  LogOut,
   PackageOpen,
   PlusCircle,
   ShieldCheck,
@@ -18,6 +19,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   Sidebar,
@@ -32,6 +34,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
+import { authClient } from "@/lib/auth-client"
 import { DEFAULT_ROLE, isUserRole, type UserRole } from "@/lib/roles"
 
 type SidebarItem = {
@@ -90,11 +93,7 @@ const sidebarItems: Record<UserRole, SidebarItem[]> = {
       href: "/dashboard/owner/my-equipment-rental",
       icon: ClipboardList,
     },
-    {
-      title: "Analytics",
-      href: "/dashboard/owner/analytics",
-      icon: ChartColumn,
-    },
+ 
     {
       title: "My Profile",
       href: "/dashboard/owner/profile",
@@ -138,9 +137,30 @@ function getRoleFromPathname(pathname: string): UserRole {
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
   const role = getRoleFromPathname(pathname)
   const items = sidebarItems[role]
   const { label, icon: RoleIcon } = roleMeta[role]
+
+  // Sign out works for every dashboard role and sends the user back to the public homepage.
+  const handleSignOut = async () => {
+    if (signingOut) return
+
+    setSigningOut(true)
+
+    const { error } = await authClient.signOut()
+
+    if (error) {
+      toast.error(error.message || "Sign out failed. Please try again.")
+      setSigningOut(false)
+      return
+    }
+
+    toast.success("Signed out successfully!")
+    router.push("/")
+    router.refresh()
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -207,6 +227,17 @@ export function AppSidebar() {
             >
               <Home />
               <span>Back to Home</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Log out"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="text-red-600 hover:bg-red-500/10 hover:text-red-600"
+            >
+              <LogOut />
+              <span>{signingOut ? "Logging out..." : "Log out"}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
