@@ -26,7 +26,6 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath, getProfilePath } from "@/lib/roles";
 
-// Navbar links
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "All Equipment", href: "/equipment" },
@@ -34,7 +33,6 @@ const navLinks = [
   { name: "Contact Us", href: "/contact" },
 ];
 
-// User account links generated from the signed-in user's role
 function getAccountLinks(role: unknown) {
   return [
     { name: "Profile", href: getProfilePath(role), icon: UserRound },
@@ -42,7 +40,6 @@ function getAccountLinks(role: unknown) {
   ];
 }
 
-// Avatar shown when a user is signed in.
 function UserAvatar({
   name,
   image,
@@ -111,7 +108,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
   const router = useRouter();
 
-  // Get Better Auth session
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
@@ -157,7 +153,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
       <nav className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-5 md:px-10 lg:px-16">
 
-        {/* Logo */}
         <Link
           href="/"
           className="text-3xl font-bold tracking-tight text-white md:text-4xl"
@@ -165,7 +160,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
           Rentora<span className="text-[#80bd50]">.</span>
         </Link>
 
-        {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <Link
@@ -178,7 +172,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
           ))}
         </div>
 
-        {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 lg:flex">
 
           {isPending ? (
@@ -192,7 +185,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                 </span>
               </span>
 
-              {/* User Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Open account menu"
@@ -209,7 +201,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                   sideOffset={10}
                   className="w-64 rounded-xl border border-white/10 bg-[#0b0f1c] p-1.5 text-white shadow-2xl ring-0"
                 >
-                  {/* User Information */}
                   <div className="flex items-center gap-3 px-2 py-2">
                     <UserAvatar
                       name={user.name}
@@ -230,7 +221,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
                   <DropdownMenuSeparator className="bg-white/10" />
 
-                  {/* Account Links */}
                   {accountLinks.map((link) => {
                     const Icon = link.icon;
 
@@ -248,7 +238,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
                   <DropdownMenuSeparator className="bg-white/10" />
 
-                  {/* Logout */}
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={signingOut}
@@ -264,7 +253,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
             </>
           ) : (
             <>
-              {/* Sign In */}
               <Link
                 href="/sign-in"
                 className="inline-flex h-11 items-center justify-center rounded-md border border-white/70 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black"
@@ -272,7 +260,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                 Sign In
               </Link>
 
-              {/* Register */}
               <Link
                 href="/sign-up"
                 className="inline-flex h-11 items-center justify-center rounded-md bg-[#80bd50] px-6 text-sm font-medium text-white transition-colors hover:bg-[#6da640]"
@@ -284,7 +271,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
@@ -297,13 +283,11 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
       </nav>
 
-      {/* Mobile Navigation */}
       {isOpen && (
         <div className="border-t border-white/10 bg-black/95 px-6 py-6 lg:hidden">
 
           <div className="flex flex-col gap-5">
 
-            {/* Mobile Nav Links */}
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -315,14 +299,12 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
               </Link>
             ))}
 
-            {/* Mobile Authentication */}
             <div className="flex flex-col gap-3 border-t border-white/15 pt-5">
 
               {isPending ? (
                 <div className="h-16 w-full animate-pulse rounded-xl bg-white/10" />
               ) : isLoggedIn && user ? (
                 <>
-                  {/* Mobile User Information */}
                   <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
                     <UserAvatar
                       name={user.name}
@@ -340,7 +322,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                     </div>
                   </div>
 
-                  {/* Mobile Account Links */}
                   {accountLinks.map((link) => {
                     const Icon = link.icon;
 
@@ -357,7 +338,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                     );
                   })}
 
-                  {/* Mobile Logout */}
                   <button
                     type="button"
                     onClick={handleSignOut}
@@ -370,7 +350,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                 </>
               ) : (
                 <>
-                  {/* Mobile Sign In */}
                   <Link
                     href="/sign-in"
                     onClick={() => setIsOpen(false)}
@@ -379,7 +358,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                     Sign In
                   </Link>
 
-                  {/* Mobile Register */}
                   <Link
                     href="/sign-up"
                     onClick={() => setIsOpen(false)}

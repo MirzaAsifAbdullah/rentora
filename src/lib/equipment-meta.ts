@@ -1,6 +1,5 @@
 import type { EquipmentCategory, EquipmentStatus } from "@/lib/fetch"
 
-/* Compact labels for dashboard tables, where the full category labels do not fit in a pill. */
 export const EQUIPMENT_CATEGORY_SHORT_LABELS: Record<
   EquipmentCategory,
   string
@@ -18,7 +17,6 @@ export const EQUIPMENT_CATEGORY_SHORT_LABELS: Record<
   other: "Other",
 }
 
-/** Pastel pill styles per category, similar to the reference dashboard. */
 export const EQUIPMENT_CATEGORY_TONES: Record<EquipmentCategory, string> = {
   construction:
     "bg-blue-100 text-blue-700 hover:bg-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25",
@@ -43,7 +41,6 @@ export const EQUIPMENT_CATEGORY_TONES: Record<EquipmentCategory, string> = {
   other:
     "bg-zinc-100 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-500/15 dark:text-zinc-300 dark:hover:bg-zinc-500/25",
 }
-
 
 export const EQUIPMENT_STATUS_HINTS: Record<
   EquipmentStatus,

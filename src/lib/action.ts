@@ -5,11 +5,14 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import {
   API_BASE_URL,
+  type AdminRental,
+  type AdminStats,
   type AdminUser,
   type Equipment,
   type EquipmentInput,
   type EquipmentStatus,
   type EquipmentUpdateInput,
+  type RentalBookingStatus,
 } from "@/lib/fetch"
 import { isUserRole, type UserRole } from "@/lib/roles"
 
@@ -60,7 +63,6 @@ async function getAdminEmail() {
   return session.user.email
 }
 
-/** POST /all-equipments — add a new equipment for the signed-in owner. */
 export async function createEquipmentAction(
   input: EquipmentInput
 ): Promise<ActionResult<Equipment>> {
@@ -102,7 +104,6 @@ export async function createEquipmentAction(
   }
 }
 
-/** GET /all-equipments?ownerEmail=… — load the signed-in owner's listings. */
 export async function getMyEquipmentsAction(): Promise<
   ActionResult<Equipment[]>
 > {
@@ -151,7 +152,6 @@ const EQUIPMENT_UPDATE_FIELDS: (keyof EquipmentUpdateInput)[] = [
   "isAvailable",
 ]
 
-/** PATCH /all-equipments/:id — update one of the signed-in owner's listings. */
 export async function updateEquipmentAction(
   id: string,
   input: EquipmentUpdateInput
@@ -210,7 +210,6 @@ export async function updateEquipmentAction(
   }
 }
 
-/** DELETE /all-equipments/:id — remove one of the signed-in owner's listings. */
 export async function deleteEquipmentAction(
   id: string
 ): Promise<ActionResult<null>> {
@@ -245,7 +244,6 @@ export async function deleteEquipmentAction(
   }
 }
 
-/** POST /upload-image — send the image to ImgBB and return its URL. */
 export async function uploadEquipmentImageAction(
   formData: FormData
 ): Promise<ActionResult<string>> {
@@ -298,7 +296,6 @@ export async function uploadEquipmentImageAction(
   }
 }
 
-/** GET /all-users — every registered account, for the admin dashboard. */
 export async function getAllUsersAction(): Promise<ActionResult<AdminUser[]>> {
   try {
     const adminEmail = await getAdminEmail()
@@ -323,7 +320,6 @@ export async function getAllUsersAction(): Promise<ActionResult<AdminUser[]>> {
   }
 }
 
-/** PATCH /all-users/:id/role — promote or demote one account (admin only). */
 export async function changeUserRoleAction(
   userId: string,
   role: UserRole
@@ -366,7 +362,6 @@ export async function changeUserRoleAction(
   }
 }
 
-/** GET /admin-equipments — every listing, whatever its status (admin only). */
 export async function getAllEquipmentsAdminAction(): Promise<
   ActionResult<Equipment[]>
 > {
@@ -436,7 +431,6 @@ export async function changeEquipmentStatusAction(
   }
 }
 
-/** PATCH /admin-equipments/:id — admin edit of listing details. */
 export async function adminUpdateEquipmentAction(
   id: string,
   input: EquipmentUpdateInput
@@ -488,7 +482,6 @@ export async function adminUpdateEquipmentAction(
   }
 }
 
-/** DELETE /admin-equipments/:id — remove any listing (admin only). */
 export async function adminDeleteEquipmentAction(
   id: string
 ): Promise<ActionResult<null>> {
@@ -514,6 +507,170 @@ export async function adminDeleteEquipmentAction(
     }
 
     return { success: true, data: null }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function getAllRentalsAdminAction(): Promise<
+  ActionResult<AdminRental[]>
+> {
+  try {
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-rentals?adminEmail=${encodeURIComponent(adminEmail)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load rentals.",
+      }
+    }
+
+    return { success: true, data: (data as AdminRental[]) ?? [] }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+/* PATCH /admin-rentals/:id/status — moves a booking through its lifecycle; payment status is never sent, only the Stripe webhook writes it. */
+export async function changeRentalStatusAction(
+  id: string,
+  rentalStatus: RentalBookingStatus
+): Promise<ActionResult<AdminRental>> {
+  try {
+    if (!id) {
+      return { success: false, message: "Missing rental id." }
+    }
+
+    const allowed: RentalBookingStatus[] = [
+      "pending",
+      "confirmed",
+      "active",
+      "completed",
+      "cancelled",
+    ]
+
+    if (!allowed.includes(rentalStatus)) {
+      return { success: false, message: "Invalid rental status." }
+    }
+
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-rentals/${encodeURIComponent(id)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ rentalStatus, adminEmail }),
+        cache: "no-store",
+      }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to change the rental status.",
+      }
+    }
+
+    return { success: true, data: data as AdminRental }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function getAdminStatsAction(): Promise<ActionResult<AdminStats>> {
+  try {
+    const adminEmail = await getAdminEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/admin-stats?adminEmail=${encodeURIComponent(adminEmail)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load stats.",
+      }
+    }
+
+    return { success: true, data: data as AdminStats }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export type ProfileUpdateInput = {
+  name: string
+  phone: string
+  address: string
+  image: string
+}
+
+/* Updates the signed-in user's own profile through Better Auth; the user id comes from the session cookie and `role` is never accepted (input:false in auth.ts). */
+export async function updateProfileAction(
+  input: ProfileUpdateInput
+): Promise<ActionResult<ProfileUpdateInput>> {
+  try {
+    const requestHeaders = await headers()
+    const session = await auth.api.getSession({ headers: requestHeaders })
+
+    if (!session?.user?.email) {
+      return {
+        success: false,
+        message: "Please sign in to update your profile.",
+      }
+    }
+
+    const name = input.name.trim()
+    const phone = input.phone.trim()
+    const address = input.address.trim()
+    const image = input.image.trim()
+
+    if (name.length < 2 || name.length > 60) {
+      return {
+        success: false,
+        message: "Name must be between 2 and 60 characters.",
+      }
+    }
+
+    if (phone.length > 20) {
+      return {
+        success: false,
+        message: "Phone number must be 20 characters or fewer.",
+      }
+    }
+
+    if (address.length > 160) {
+      return { success: false, message: "Address must be 160 characters or fewer." }
+    }
+
+    if (image && !/^https?:\/\//i.test(image)) {
+      return {
+        success: false,
+        message: "Profile picture must be an http(s) link.",
+      }
+    }
+
+    await auth.api.updateUser({
+      body: { name, phone, address, image: image || null },
+      headers: requestHeaders,
+    })
+
+    return { success: true, data: { name, phone, address, image } }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }

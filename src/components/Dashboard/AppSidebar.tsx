@@ -123,11 +123,6 @@ const sidebarItems: Record<UserRole, SidebarItem[]> = {
       icon: ClipboardList,
     },
     {
-      title: "Analytics",
-      href: "/dashboard/admin/analytics",
-      icon: ChartColumn,
-    },
-    {
       title: "My Profile",
       href: "/dashboard/admin/profile",
       icon: UserRound,

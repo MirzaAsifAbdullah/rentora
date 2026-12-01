@@ -86,7 +86,6 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.85fr)] lg:gap-8">
 
-        {/* Equipment image */}
         <div className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-sm lg:col-start-1 lg:row-start-1">
           <div className="relative aspect-[16/10] bg-zinc-100">
             <EquipmentImage
@@ -111,7 +110,6 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
           </div>
         </div>
 
-        {/* Booking and price card */}
         <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
           <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-6">
 
@@ -160,7 +158,6 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
   availableQuantity={available ? (equipment.availableQuantity ?? 0) : 0}
 />
 
-            {/* Equipment owner */}
             <div className="mt-6 border-t border-zinc-100 pt-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Listed by
@@ -197,7 +194,6 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
           )}
         </aside>
 
-        {/* Description and specifications */}
         <section className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-7 lg:col-start-1 lg:row-start-2">
           <div>
             <h2 className="text-lg font-bold text-zinc-900">
@@ -243,7 +239,6 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
           </div>
         </section>
 
-        {/* Rental terms */}
         <section className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-7 lg:col-start-1 lg:row-start-3">
           <h2 className="text-lg font-bold text-zinc-900">
             Rental terms

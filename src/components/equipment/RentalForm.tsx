@@ -44,7 +44,6 @@ export function RentalForm({
 
   const rentalUnit = getRentalUnit(rentalType)
 
-  // Calculate rental duration
   let duration = 0
 
   if (startDate && endDate) {
@@ -61,7 +60,6 @@ export function RentalForm({
 
   const hasValidDates = duration > 0
 
-  // Calculate rental units
   let rentalUnits = duration
 
   if (rentalType.toLowerCase().includes("week")) {
@@ -240,7 +238,6 @@ export function RentalForm({
         </p>
       </div>
 
-      {/* Rental dates */}
       <div className="space-y-3">
         <div>
           <label
@@ -288,7 +285,6 @@ export function RentalForm({
         </div>
       </div>
 
-      {/* Quantity */}
       <div>
         <label
           htmlFor="quantity"
@@ -328,7 +324,6 @@ export function RentalForm({
         ) : null}
       </div>
 
-      {/* Contact phone */}
       <div>
         <label
           htmlFor="phone"
@@ -352,7 +347,6 @@ export function RentalForm({
         </div>
       </div>
 
-      {/* Delivery address */}
       <div>
         <label
           htmlFor="address"
@@ -376,7 +370,6 @@ export function RentalForm({
         </div>
       </div>
 
-      {/* Special instructions */}
       <div>
         <label
           htmlFor="instructions"
@@ -396,7 +389,6 @@ export function RentalForm({
         />
       </div>
 
-      {/* Price summary */}
       <div className="rounded-2xl border border-zinc-200 bg-[#fafaf8] p-4">
         <div className="flex justify-between text-sm text-zinc-500">
           <span>

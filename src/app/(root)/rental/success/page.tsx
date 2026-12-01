@@ -18,7 +18,6 @@ import {
 
 import { API_BASE_URL } from "@/lib/fetch"
 
-// Types
 type CheckoutSessionStatus = {
   sessionId: string
   paymentStatus: string | null
@@ -37,7 +36,6 @@ type CheckoutSessionStatus = {
   } | null
 }
 
-// Rental status information
 const RENTAL_STATUS_INFO: Record<
   string,
   { label: string; hint: string }
@@ -84,7 +82,6 @@ function formatAmount(amount: number, currency: string | null) {
   }).format(amount / 100)
 }
 
-// Main content
 function RentalSuccessContent() {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get("session_id")
@@ -139,7 +136,6 @@ function RentalSuccessContent() {
     }
   }, [sessionId, refreshKey])
 
-  // Derived states
   const paid = status?.paymentStatus === "paid"
   const expired = status?.status === "expired"
   const rentalSaved = Boolean(status?.rental)
@@ -160,7 +156,6 @@ function RentalSuccessContent() {
     setRefreshKey((current) => current + 1)
   }
 
-  // Loading state
   if (loading) {
     return (
       <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">
@@ -175,7 +170,6 @@ function RentalSuccessContent() {
     )
   }
 
-  // Error state
   if (displayError) {
     return (
       <div className="rounded-3xl border border-zinc-200 bg-white p-10 text-center shadow-sm">
@@ -202,7 +196,6 @@ function RentalSuccessContent() {
     )
   }
 
-  // Status configuration
   const statusConfig = paid
     ? {
         icon: CheckCircle2,
@@ -232,7 +225,6 @@ function RentalSuccessContent() {
   return (
     <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
 
-      {/* Status Header */}
       <div className="px-6 py-10 text-center sm:px-10 sm:py-12">
 
         <div
@@ -249,7 +241,6 @@ function RentalSuccessContent() {
           {statusConfig.description}
         </p>
 
-        {/* Amount */}
         {status?.amountTotal != null && (
           <div className="mt-7">
             <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
@@ -265,7 +256,6 @@ function RentalSuccessContent() {
         )}
       </div>
 
-      {/* Rental Details */}
       {paid && rentalSaved && status?.rental && (
         <>
           <div className="border-y border-zinc-100 bg-[#fafaf8] px-6 py-5 sm:px-8">
@@ -277,7 +267,6 @@ function RentalSuccessContent() {
 
           <div className="space-y-5 p-6 sm:p-8">
 
-            {/* Equipment */}
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                 Equipment
@@ -287,7 +276,6 @@ function RentalSuccessContent() {
               </h3>
             </div>
 
-            {/* Rental Information */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
               <div className="rounded-2xl border border-zinc-200 p-4">
@@ -326,7 +314,6 @@ function RentalSuccessContent() {
               </div>
             </div>
 
-            {/* Payment Status */}
             <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
               <div className="flex items-center gap-2 text-sm text-zinc-700">
                 <CreditCard className="size-4" />
@@ -340,7 +327,6 @@ function RentalSuccessContent() {
               </span>
             </div>
 
-            {/* Rental Status */}
             <div className="rounded-2xl border border-zinc-200 p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-zinc-900">
@@ -363,7 +349,6 @@ function RentalSuccessContent() {
         </>
       )}
 
-      {/* Payment Successful but Rental Missing */}
       {paid && !rentalSaved && (
         <div className="mx-6 mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:mx-8">
           <h3 className="font-semibold text-amber-800">
@@ -380,7 +365,6 @@ function RentalSuccessContent() {
         </div>
       )}
 
-      {/* Actions */}
       <div className="border-t border-zinc-100 bg-[#fafaf8] p-6 sm:px-8">
         <div className="flex flex-col gap-3 sm:flex-row">
 
@@ -407,13 +391,11 @@ function RentalSuccessContent() {
   )
 }
 
-// Page
 export default function RentalSuccessPage() {
   return (
     <main className="min-h-screen bg-[#f6f5f1] px-4 py-12 sm:py-20">
       <div className="mx-auto w-full max-w-2xl">
 
-        {/* Brand */}
         <div className="mb-8 text-center">
           <Link
             href="/"

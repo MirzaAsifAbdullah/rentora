@@ -35,7 +35,6 @@ import { changeUserRoleAction, getAllUsersAction } from "@/lib/action"
 import type { AdminUser } from "@/lib/fetch"
 import { USER_ROLES, type UserRole } from "@/lib/roles"
 
-// Admins show in red, owners in brand green, customers stay neutral.
 const ROLE_META: Record<UserRole, { label: string; badgeClassName: string }> = {
   customer: {
     label: "Customer",
@@ -96,7 +95,6 @@ export function AllUsersManager() {
   }, [])
 
   async function handleRoleChange(user: AdminUser, role: UserRole) {
-    // One change at a time keeps the table easy to follow.
     if (role === user.role || savingId) {
       return
     }
@@ -228,7 +226,6 @@ export function AllUsersManager() {
   )
 }
 
-/** Dropdown that picks the role for one user row. */
 function RoleMenu({
   user,
   saving,
@@ -288,7 +285,6 @@ function RoleMenu({
   )
 }
 
-/* The profile picture from the user document; it falls back to the initials circle when there is none or the link breaks. */
 function UserAvatar({ user }: { user: AdminUser }) {
   const imageRef = useRef<HTMLImageElement>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)

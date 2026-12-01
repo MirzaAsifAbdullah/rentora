@@ -1,8 +1,8 @@
-import { DashboardPlaceholder } from "@/components/Dashboard/DashboardPlaceholder"
+import { ProfileForm } from "@/components/Dashboard/ProfileForm"
 
 export default function CustomerProfilePage() {
   return (
-    <DashboardPlaceholder
+    <ProfileForm
       title="Profile"
       description="Update your personal information and account settings."
     />

@@ -19,7 +19,6 @@ type EquipmentCategoryIconProps = {
   className?: string
 }
 
-/* A plain switch keeps the component stable instead of picking one during render. */
 export function EquipmentCategoryIcon({
   category,
   className,

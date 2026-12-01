@@ -55,7 +55,6 @@ export type Equipment = {
   createdAt: string
 }
 
-/** The fields the form sends when creating equipment. */
 export type EquipmentInput = {
   name: string
   description: string
@@ -71,12 +70,10 @@ export type EquipmentInput = {
   terms: string
 }
 
-/** The fields an owner may change from the "My Equipment" table. */
 export type EquipmentUpdateInput = Partial<EquipmentInput> & {
   isAvailable?: boolean
 }
 
-/** A registered account as shown on the admin "All Users" page. */
 export type AdminUser = {
   _id: string
   name: string
@@ -86,12 +83,54 @@ export type AdminUser = {
   createdAt: string | null
 }
 
-/** Base URL of the Express server. */
+/** Payment outcome of a booking. Only the Stripe webhook ever writes it. */
+export type RentalPaymentStatus = "pending" | "paid" | "failed" | "cancelled"
+
+export type RentalBookingStatus =
+  | "pending"
+  | "needs_review"
+  | "confirmed"
+  | "active"
+  | "completed"
+  | "cancelled"
+
+export type AdminRental = {
+  _id: string
+  equipmentId: string
+  equipmentName: string
+  customerName: string
+  customerEmail: string
+  customerImage: string
+  ownerName: string
+  ownerEmail: string
+  ownerImage: string
+  startDate: string
+  endDate: string
+  days: number
+  quantity: number
+  unitPrice: number | null
+  totalPrice: number
+  currency: string
+  paymentStatus: RentalPaymentStatus
+  rentalStatus: RentalBookingStatus
+  availabilityConflict: boolean
+  createdAt: string | null
+}
+
+export type AdminStats = {
+  customers: number
+  owners: number
+  admins: number
+  todayAmount: number
+  todayCount: number
+  allTimeAmount: number
+  allTimeCount: number
+}
+
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 ).replace(/\/+$/, "")
 
-/** Number of cards shown per page on the public equipment listing. */
 export const EQUIPMENT_PAGE_SIZE = 9
 
 export const EQUIPMENT_SORT_OPTIONS = [
@@ -115,7 +154,6 @@ export type EquipmentFilters = {
   page: number
 }
 
-/** Paginated payload returned by `GET /all-equipments?paginate=true`. */
 export type EquipmentListResponse = {
   items: Equipment[]
   total: number
@@ -180,7 +218,6 @@ function isEquipmentCategory(value: string): value is EquipmentCategory {
   return CATEGORY_VALUES.has(value)
 }
 
-
 export function normalizeEquipmentCategory(
   value: string
 ): EquipmentCategory | null {
@@ -199,7 +236,6 @@ function isEquipmentSort(value: string): value is EquipmentSort {
   return SORT_VALUES.has(value)
 }
 
-/** Normalises the raw `searchParams` object into the listing filter shape. */
 export function parseEquipmentFilters(
   params: Record<string, string | string[] | undefined>
 ): EquipmentFilters {
@@ -224,7 +260,6 @@ export function parseEquipmentFilters(
   }
 }
 
-/* Serialises the filters into the query string used by the page URL and the Express request. */
 export function buildEquipmentSearchParams(filters: EquipmentFilters) {
   const params = new URLSearchParams()
 
@@ -286,7 +321,6 @@ export function buildEquipmentApiSearchParams(filters: EquipmentFilters) {
   return params
 }
 
-/** Number of filters currently narrowing the listing. */
 export function countActiveFilters(filters: EquipmentFilters) {
   return (
     (filters.search ? 1 : 0) +
@@ -330,7 +364,7 @@ export async function getEquipmentList(
   params.set("limit", String(EQUIPMENT_PAGE_SIZE))
 
   const response = await fetch(
-    `${API_BASE_URL}/all-equipments?${params.toString()}`,
+    `${API_BASE_URL}/equipment-search?${params.toString()}`,
     { cache: "no-store" }
   )
 
@@ -370,7 +404,6 @@ export async function getEquipmentList(
   }
 }
 
-/** GET /all-equipments/:id — used by the equipment details page. */
 export async function getEquipmentById(id: string): Promise<Equipment | null> {
   const response = await fetch(
     `${API_BASE_URL}/all-equipments/${encodeURIComponent(id)}`,
@@ -393,7 +426,6 @@ export async function getEquipmentById(id: string): Promise<Equipment | null> {
   }
 }
 
-/** Units free for one equipment item on a specific date range. */
 export type EquipmentAvailability = {
   equipmentId: string
   totalQuantity: number
@@ -403,7 +435,6 @@ export type EquipmentAvailability = {
   endDate: string
 }
 
-/* GET /all-equipments/:id/availability */
 export async function getEquipmentAvailability(
   id: string,
   startDate: string,

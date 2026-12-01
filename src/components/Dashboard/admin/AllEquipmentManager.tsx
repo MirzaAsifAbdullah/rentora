@@ -49,7 +49,6 @@ import {
 } from "@/lib/fetch"
 import { EQUIPMENT_CATEGORY_SHORT_LABELS } from "@/lib/equipment-meta"
 
-// Pending is amber, approved is brand green, rejected is red.
 const STATUS_META: Record<
   EquipmentStatus,
   { label: string; badgeClassName: string }

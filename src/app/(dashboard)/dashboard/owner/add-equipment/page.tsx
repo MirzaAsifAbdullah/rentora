@@ -264,7 +264,6 @@ export default function AddEquipmentPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
-          {/* Basic details */}
           <div className="space-y-5 p-5 sm:p-6">
             <SectionTitle
               title="Basic details"
@@ -360,7 +359,6 @@ export default function AddEquipmentPage() {
             </div>
           </div>
 
-          {/* Pricing & availability */}
           <div className="space-y-5 border-t p-5 sm:p-6">
             <SectionTitle
               title="Pricing & availability"
@@ -422,7 +420,6 @@ export default function AddEquipmentPage() {
             </div>
           </div>
 
-          {/* Image */}
           <div className="space-y-5 border-t p-5 sm:p-6">
             <SectionTitle
               title="Equipment image"
@@ -490,7 +487,6 @@ export default function AddEquipmentPage() {
             </div>
           </div>
 
-          {/* Terms */}
           <div className="space-y-5 border-t p-5 sm:p-6">
             <SectionTitle
               title="Rental terms and conditions"
@@ -510,7 +506,6 @@ export default function AddEquipmentPage() {
             </Field>
           </div>
 
-          {/* Ownership & status */}
           <div className="space-y-5 border-t p-5 sm:p-6">
             <SectionTitle
               title="Ownership & status"

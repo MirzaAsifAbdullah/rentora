@@ -19,7 +19,6 @@ function pageHref(filters: EquipmentFilters, page: number) {
   return params ? `/equipment?${params}` : "/equipment"
 }
 
-/** First page, last page, the current page and its neighbours. */
 function getPageItems(page: number, totalPages: number) {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, index) => index + 1)

@@ -11,7 +11,6 @@ import {
 type UpdateOptions = {
   /** Filter changes reset the listing to page 1 unless explicitly disabled. */
   resetPage?: boolean
-  /** `replace` is handy for text inputs so typing does not fill history. */
   replace?: boolean
 }
 
