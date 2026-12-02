@@ -10,6 +10,7 @@ import {
   Loader2Icon,
   MapPinIcon,
   MessageSquareTextIcon,
+  PhoneIcon,
   RefreshCwIcon,
   TriangleAlertIcon,
 } from "lucide-react"
@@ -214,6 +215,15 @@ export function MyEquipmentRentals() {
                                 {rental.customerEmail || "—"}
                               </p>
                             </div>
+                            <p
+                              className="flex items-start gap-1.5 text-xs text-muted-foreground"
+                              title={rental.phone || undefined}
+                            >
+                              <PhoneIcon className="mt-0.5 size-3.5 shrink-0" />
+                              <span className="truncate">
+                                {rental.phone || "No phone provided"}
+                              </span>
+                            </p>
                             <p
                               className="flex items-start gap-1.5 text-xs text-muted-foreground"
                               title={rental.address || undefined}

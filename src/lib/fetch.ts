@@ -125,6 +125,7 @@ export type OwnerRental = {
   equipmentName: string
   customerName: string
   customerEmail: string
+  phone: string
   address: string
   instructions: string
   startDate: string
@@ -155,6 +156,18 @@ export type OwnerStats = {
   allTimeCount: number
   liveCount: number
   pendingCount: number
+}
+
+/** A wishlist row as stored in MongoDB. */
+export type WishlistEntry = {
+  _id: string
+  equipmentId: string
+  createdAt: string | null
+}
+
+/** A wishlist row joined with the saved equipment. */
+export type WishlistItem = WishlistEntry & {
+  equipment: Equipment
 }
 
 export const API_BASE_URL = (
@@ -432,6 +445,27 @@ export async function getEquipmentList(
     limit: data.limit ?? EQUIPMENT_PAGE_SIZE,
     totalPages: data.totalPages ?? 1,
   }
+}
+
+export async function getWishlist(email: string): Promise<WishlistItem[]> {
+  const response = await fetch(
+    `${API_BASE_URL}/wishlist/${encodeURIComponent(email)}`,
+    { cache: "no-store" }
+  )
+
+  if (!response.ok) {
+    throw new Error("Failed to load the wishlist.")
+  }
+
+  const items = (await response.json()) as WishlistItem[]
+
+  return items.map((item) => ({
+    ...item,
+    equipment: {
+      ...item.equipment,
+      isAvailable: item.equipment.isAvailable !== false,
+    },
+  }))
 }
 
 export async function getEquipmentById(id: string): Promise<Equipment | null> {

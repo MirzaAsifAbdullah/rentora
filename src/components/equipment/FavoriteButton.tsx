@@ -1,40 +1,97 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { HeartIcon } from "lucide-react"
 import { toast } from "sonner"
+import { cn } from "cn"
 
+import { addToWishlistAction, removeFromWishlistAction } from "@/lib/action"
 import { authClient } from "@/lib/auth-client"
 
 type FavoriteButtonProps = {
+  equipmentId: string
   equipmentName: string
+  initialWishlistId?: string
+  onRemoved?: () => void
 }
 
-/* Guests go to sign in; the favourites API is not wired up yet, so signed-in users get a message. */
-export function FavoriteButton({ equipmentName }: FavoriteButtonProps) {
+export function FavoriteButton({
+  equipmentId,
+  equipmentName,
+  initialWishlistId,
+  onRemoved,
+}: FavoriteButtonProps) {
   const router = useRouter()
   const { data: session, isPending } = authClient.useSession()
+  const [wishlistId, setWishlistId] = useState(initialWishlistId)
+  const [saving, setSaving] = useState(false)
 
-  function handleClick() {
+  const saved = Boolean(wishlistId)
+
+  async function handleClick() {
     if (!session?.user) {
-      toast.info("Sign in to save equipment to your favourites.")
+      toast.info("Sign in to save equipment to your wishlist.")
       router.push("/sign-in")
       return
     }
 
-    toast.info(`Favourites for "${equipmentName}" are coming soon.`)
+    if (saving) {
+      return
+    }
+
+    setSaving(true)
+
+    if (saved && wishlistId) {
+      const result = await removeFromWishlistAction(wishlistId)
+      setSaving(false)
+
+      if (!result.success) {
+        toast.error(result.message)
+        return
+      }
+
+      setWishlistId(undefined)
+      toast.success("Removed from wishlist.")
+      onRemoved?.()
+      return
+    }
+
+    const result = await addToWishlistAction(equipmentId)
+    setSaving(false)
+
+    if (!result.success) {
+      toast.error(result.message)
+      return
+    }
+
+    setWishlistId(result.data._id)
+    toast.success("Added to wishlist.")
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      disabled={isPending}
-      aria-label={`Save ${equipmentName} to favourites`}
-      title="Save to favourites"
-      className="group/heart inline-flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/90 text-zinc-700 shadow-sm backdrop-blur transition-all hover:border-white hover:bg-white hover:text-rose-500 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/70 disabled:opacity-60"
+      disabled={isPending || saving}
+      aria-pressed={saved}
+      aria-label={
+        saved
+          ? `Remove ${equipmentName} from your wishlist`
+          : `Save ${equipmentName} to your wishlist`
+      }
+      title={saved ? "Remove from wishlist" : "Save to wishlist"}
+      className={cn(
+        "group/heart inline-flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/90 text-zinc-700 shadow-sm backdrop-blur transition-all hover:border-white hover:bg-white hover:text-rose-500 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/70 disabled:opacity-60",
+        saved && "border-white bg-white text-rose-500"
+      )}
     >
-      <HeartIcon className="size-4 transition-transform group-hover/heart:scale-110" />
+      <HeartIcon
+        className={cn(
+          "size-4 transition-transform group-hover/heart:scale-110",
+          saved && "fill-rose-500"
+        )}
+      />
     </button>
   )
 }

@@ -62,7 +62,7 @@ const sidebarItems: Record<UserRole, SidebarItem[]> = {
       icon: PackageOpen,
     },
     {
-      title: "Favorites",
+      title: "Wishlist",
       href: "/dashboard/customer/favorites",
       icon: Heart,
     },

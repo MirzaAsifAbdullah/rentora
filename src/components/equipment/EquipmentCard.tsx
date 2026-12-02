@@ -21,11 +21,15 @@ import {
 type EquipmentCardProps = {
   equipment: Equipment
   isSignedIn: boolean
+  wishlistId?: string
+  onWishlistRemoved?: () => void
 }
 
 export function EquipmentCard({
   equipment,
   isSignedIn,
+  wishlistId,
+  onWishlistRemoved,
 }: EquipmentCardProps) {
   const available =
     equipment.isAvailable && (equipment.availableQuantity ?? 0) > 0
@@ -48,7 +52,12 @@ export function EquipmentCard({
         />
 
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          <FavoriteButton equipmentName={equipment.name} />
+          <FavoriteButton
+            equipmentId={equipment._id}
+            equipmentName={equipment.name}
+            initialWishlistId={wishlistId}
+            onRemoved={onWishlistRemoved}
+          />
 
           <span
             className={cn(

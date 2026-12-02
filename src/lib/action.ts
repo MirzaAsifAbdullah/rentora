@@ -5,6 +5,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import {
   API_BASE_URL,
+  getWishlist as fetchWishlist,
   type AdminRental,
   type AdminStats,
   type AdminUser,
@@ -16,6 +17,8 @@ import {
   type OwnerRentalStatus,
   type OwnerStats,
   type RentalBookingStatus,
+  type WishlistEntry,
+  type WishlistItem,
 } from "@/lib/fetch"
 import { isUserRole, type UserRole } from "@/lib/roles"
 
@@ -64,6 +67,102 @@ async function getAdminEmail() {
   }
 
   return session.user.email
+}
+
+/* Reads the signed-in user from Better Auth; any role may use the wishlist, and the email never comes from the browser. */
+async function getSessionEmail() {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session?.user?.email) {
+    throw new Error("Please sign in to use your wishlist.")
+  }
+
+  return session.user.email
+}
+
+export async function getWishlistAction(): Promise<
+  ActionResult<WishlistItem[]>
+> {
+  try {
+    const email = await getSessionEmail()
+    const items = await fetchWishlist(email)
+
+    return { success: true, data: items }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function addToWishlistAction(
+  equipmentId: string
+): Promise<ActionResult<WishlistEntry>> {
+  try {
+    if (!equipmentId) {
+      return { success: false, message: "Missing equipment id." }
+    }
+
+    const email = await getSessionEmail()
+
+    const response = await fetch(`${API_BASE_URL}/wishlist`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ userEmail: email, equipmentId }),
+      cache: "no-store",
+    })
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to add to your wishlist.",
+      }
+    }
+
+    return {
+      success: true,
+      data: data as WishlistEntry,
+      message: "Added to wishlist.",
+    }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function removeFromWishlistAction(
+  wishlistId: string
+): Promise<ActionResult<null>> {
+  try {
+    if (!wishlistId) {
+      return { success: false, message: "Missing wishlist item id." }
+    }
+
+    const email = await getSessionEmail()
+
+    const response = await fetch(
+      `${API_BASE_URL}/wishlist/${encodeURIComponent(wishlistId)}?userEmail=${encodeURIComponent(email)}`,
+      { method: "DELETE", cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to remove the wishlist item.",
+      }
+    }
+
+    return {
+      success: true,
+      data: null,
+      message: data?.message ?? "Removed from wishlist.",
+    }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
 }
 
 export async function createEquipmentAction(

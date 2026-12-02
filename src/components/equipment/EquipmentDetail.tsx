@@ -18,7 +18,7 @@ import { EquipmentCategoryIcon } from "@/components/equipment/EquipmentCategoryI
 import { EquipmentImage } from "@/components/equipment/EquipmentImage"
 import { FavoriteButton } from "@/components/equipment/FavoriteButton"
 import { auth } from "@/lib/auth"
-import { getEquipmentById } from "@/lib/fetch"
+import { getEquipmentById, getWishlist } from "@/lib/fetch"
 import { EQUIPMENT_STATUS_HINTS } from "@/lib/equipment-meta"
 import {
   formatPrice,
@@ -47,11 +47,18 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
     redirect("/sign-in")
   }
 
-  const equipment = await getEquipmentById(id).catch(() => null)
+  const [equipment, wishlistItems] = await Promise.all([
+    getEquipmentById(id).catch(() => null),
+    getWishlist(session.user.email).catch(() => []),
+  ])
 
   if (!equipment) {
     notFound()
   }
+
+  const wishlistId = wishlistItems.find(
+    (item) => item.equipmentId === equipment._id
+  )?._id
 
   const role = (session.user as { role?: string }).role
   const isOwner = equipment.ownerEmail === session.user.email
@@ -94,7 +101,11 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
             />
 
             <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-              <FavoriteButton equipmentName={equipment.name} />
+              <FavoriteButton
+                equipmentId={equipment._id}
+                equipmentName={equipment.name}
+                initialWishlistId={wishlistId}
+              />
 
               <span
                 className={cn(

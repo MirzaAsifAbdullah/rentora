@@ -9,6 +9,7 @@ import {
   buildEquipmentSearchParams,
   countActiveFilters,
   getEquipmentList,
+  getWishlist,
   type EquipmentFilters,
 } from "@/lib/fetch"
 
@@ -36,6 +37,15 @@ export async function EquipmentResults({ filters }: EquipmentResultsProps) {
     return <EquipmentEmptyState hasFilters={countActiveFilters(filters) > 0} />
   }
 
+  // One lookup gives every card its saved state, so the hearts never need a request each.
+  const wishlistItems = session?.user?.email
+    ? await getWishlist(session.user.email).catch(() => [])
+    : []
+
+  const wishlistIds = new Map(
+    wishlistItems.map((item) => [item.equipmentId, item._id])
+  )
+
   const start = (result.page - 1) * result.limit + 1
   const end = Math.min(result.page * result.limit, result.total)
 
@@ -62,6 +72,7 @@ export async function EquipmentResults({ filters }: EquipmentResultsProps) {
             key={equipment._id}
             equipment={equipment}
             isSignedIn={Boolean(session?.user)}
+            wishlistId={wishlistIds.get(equipment._id)}
           />
         ))}
       </div>
