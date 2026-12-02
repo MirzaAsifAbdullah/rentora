@@ -12,6 +12,8 @@ import {
   type EquipmentInput,
   type EquipmentStatus,
   type EquipmentUpdateInput,
+  type OwnerRental,
+  type OwnerRentalStatus,
   type OwnerStats,
   type RentalBookingStatus,
 } from "@/lib/fetch"
@@ -112,7 +114,7 @@ export async function getMyEquipmentsAction(): Promise<
     const owner = await getOwner()
 
     const response = await fetch(
-      `${API_BASE_URL}/all-equipments?ownerEmail=${encodeURIComponent(owner.email)}`,
+      `${API_BASE_URL}/owner-equipments?ownerEmail=${encodeURIComponent(owner.email)}`,
       { cache: "no-store" }
     )
 
@@ -132,6 +134,64 @@ export async function getMyEquipmentsAction(): Promise<
     }))
 
     return { success: true, data: equipments }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function getOwnerRentalsAction(): Promise<ActionResult<OwnerRental[]>> {
+  try {
+    const owner = await getOwner()
+
+    const response = await fetch(
+      `${API_BASE_URL}/owner-rentals?ownerEmail=${encodeURIComponent(owner.email)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load your rentals.",
+      }
+    }
+
+    return { success: true, data: data as OwnerRental[] }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function changeOwnerRentalStatusAction(
+  id: string,
+  rentalStatus: OwnerRentalStatus
+): Promise<ActionResult<OwnerRental>> {
+  try {
+    const owner = await getOwner()
+
+    const response = await fetch(
+      `${API_BASE_URL}/owner-rentals/${encodeURIComponent(id)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ rentalStatus, ownerEmail: owner.email }),
+        cache: "no-store",
+      }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to change the booking status.",
+      }
+    }
+
+    return { success: true, data: data as OwnerRental }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }

@@ -117,6 +117,27 @@ export type AdminRental = {
   createdAt: string | null
 }
 
+export type OwnerRentalStatus = "confirmed" | "completed" | "cancelled"
+
+export type OwnerRental = {
+  _id: string
+  equipmentId: string
+  equipmentName: string
+  customerName: string
+  customerEmail: string
+  address: string
+  instructions: string
+  startDate: string
+  endDate: string
+  days: number
+  quantity: number
+  totalPrice: number
+  currency: string
+  paymentStatus: RentalPaymentStatus
+  rentalStatus: RentalBookingStatus
+  createdAt: string | null
+}
+
 export type AdminStats = {
   customers: number
   owners: number
