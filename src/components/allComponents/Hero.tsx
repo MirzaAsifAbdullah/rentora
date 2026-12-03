@@ -35,18 +35,20 @@ export default function Hero() {
 
         <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button
-            
+            nativeButton={false}
+            render={<Link href="/about" />}
             variant="outline"
             className="h-14 w-full rounded-none border-2 border-white bg-transparent px-10 text-base font-semibold text-white transition-all hover:bg-white hover:text-black sm:w-auto"
           >
-            <Link href="/about">Explore Our Services</Link>
+            Explore Our Services
           </Button>
 
           <Button
-            
+            nativeButton={false}
+            render={<Link href="/equipment" />}
             className="h-14 w-full rounded-none bg-[#80bd50] px-10 text-base font-semibold text-white transition-all hover:bg-[#6da640] sm:w-auto"
           >
-            <Link href="/equipment">Browse Equipment</Link>
+            Browse Equipment
           </Button>
         </div>
       </div>

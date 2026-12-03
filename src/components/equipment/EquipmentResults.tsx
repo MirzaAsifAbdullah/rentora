@@ -4,6 +4,8 @@ import { PackageSearchIcon, RefreshCwIcon, SearchXIcon } from "lucide-react"
 
 import { EquipmentCard } from "@/components/equipment/EquipmentCard"
 import { EquipmentPagination } from "@/components/equipment/EquipmentPagination"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { auth } from "@/lib/auth"
 import {
   buildEquipmentSearchParams,
@@ -88,61 +90,72 @@ export async function EquipmentResults({ filters }: EquipmentResultsProps) {
 
 function EquipmentEmptyState({ hasFilters }: { hasFilters: boolean }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-20 text-center">
-      <div className="flex size-14 items-center justify-center rounded-full bg-[#eef6e6] text-[#6da640]">
-        <SearchXIcon className="size-6" />
-      </div>
-      <h2 className="mt-4 text-base font-semibold text-zinc-900">
-        {hasFilters ? "No equipment matches your filters" : "No equipment yet"}
-      </h2>
-      <p className="mt-1.5 max-w-sm text-sm leading-6 text-zinc-500">
-        {hasFilters
-          ? "Try a different category, location or price range, or clear the filters to see everything."
-          : "Approved listings will appear here as soon as owners publish them."}
-      </p>
+    <Card className="items-center rounded-2xl border border-dashed border-zinc-300 bg-white py-20 text-center ring-0 [--card-spacing:0px]">
+      <CardContent className="flex flex-col items-center px-6">
+        <div className="flex size-14 items-center justify-center rounded-full bg-[#eef6e6] text-[#6da640]">
+          <SearchXIcon className="size-6" />
+        </div>
+        <h2 className="mt-4 text-base font-semibold text-zinc-900">
+          {hasFilters ? "No equipment matches your filters" : "No equipment yet"}
+        </h2>
+        <p className="mt-1.5 max-w-sm text-sm leading-6 text-zinc-500">
+          {hasFilters
+            ? "Try a different category, location or price range, or clear the filters to see everything."
+            : "Approved listings will appear here as soon as owners publish them."}
+        </p>
 
-      {hasFilters ? (
-        <Link
-          href="/equipment"
-          className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#80bd50]"
-        >
-          <RefreshCwIcon className="size-3.5" />
-          Clear all filters
-        </Link>
-      ) : (
-        <Link
-          href="/"
-          className="mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 text-[12px] font-semibold text-zinc-700 transition-colors hover:border-[#80bd50] hover:text-[#4f7d2a]"
-        >
-          <PackageSearchIcon className="size-3.5" />
-          Back to home
-        </Link>
-      )}
-    </div>
+        {hasFilters ? (
+          <Button
+            nativeButton={false}
+            render={<Link href="/equipment" />}
+            size="lg"
+            className="mt-5 h-10 gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white hover:bg-[#80bd50]"
+          >
+            <RefreshCwIcon className="size-3.5" />
+            Clear all filters
+          </Button>
+        ) : (
+          <Button
+            nativeButton={false}
+            render={<Link href="/" />}
+            variant="outline"
+            size="lg"
+            className="mt-5 h-10 gap-2 rounded-full border-zinc-200 bg-white px-5 text-[12px] font-semibold text-zinc-700 hover:border-[#80bd50] hover:bg-white hover:text-[#4f7d2a]"
+          >
+            <PackageSearchIcon className="size-3.5" />
+            Back to home
+          </Button>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
 function EquipmentErrorState({ filters }: { filters: EquipmentFilters }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-rose-200 bg-white px-6 py-20 text-center">
-      <div className="flex size-14 items-center justify-center rounded-full bg-rose-50 text-rose-500">
-        <RefreshCwIcon className="size-6" />
-      </div>
-      <h2 className="mt-4 text-base font-semibold text-zinc-900">
-        Could not load equipment
-      </h2>
-      <p className="mt-1.5 max-w-sm text-sm leading-6 text-zinc-500">
-        The marketplace service is not responding right now. Make sure the
-        Express API is running, then try again.
-      </p>
-      <Link
-        href={retryHref(filters)}
-        className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#80bd50]"
-      >
-        <RefreshCwIcon className="size-3.5" />
-        Try again
-      </Link>
-    </div>
+    <Card className="items-center rounded-2xl border border-dashed border-rose-200 bg-white py-20 text-center ring-0 [--card-spacing:0px]">
+      <CardContent className="flex flex-col items-center px-6">
+        <div className="flex size-14 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+          <RefreshCwIcon className="size-6" />
+        </div>
+        <h2 className="mt-4 text-base font-semibold text-zinc-900">
+          Could not load equipment
+        </h2>
+        <p className="mt-1.5 max-w-sm text-sm leading-6 text-zinc-500">
+          The marketplace service is not responding right now. Make sure the
+          Express API is running, then try again.
+        </p>
+        <Button
+          nativeButton={false}
+          render={<Link href={retryHref(filters)} />}
+          size="lg"
+          className="mt-5 h-10 gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white hover:bg-[#80bd50]"
+        >
+          <RefreshCwIcon className="size-3.5" />
+          Try again
+        </Button>
+      </CardContent>
+    </Card>
   )
 }
 

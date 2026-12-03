@@ -3,11 +3,13 @@ import {
   CarIcon,
   DumbbellIcon,
   HardHatIcon,
+  MonitorIcon,
   MusicIcon,
   PackageIcon,
   PartyPopperIcon,
   SprayCanIcon,
   TentIcon,
+  TractorIcon,
   TreesIcon,
   WrenchIcon,
 } from "lucide-react"
@@ -32,6 +34,8 @@ export function EquipmentCategoryIcon({
       return <WrenchIcon {...props} />
     case "garden-outdoor":
       return <TreesIcon {...props} />
+    case "agriculture":
+      return <TractorIcon {...props} />
     case "photography-video":
       return <CameraIcon {...props} />
     case "audio-dj":
@@ -42,6 +46,8 @@ export function EquipmentCategoryIcon({
       return <SprayCanIcon {...props} />
     case "automotive":
       return <CarIcon {...props} />
+    case "electronics":
+      return <MonitorIcon {...props} />
     case "camping":
       return <TentIcon {...props} />
     case "sports-fitness":

@@ -4,7 +4,6 @@ import { useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
-  ChevronDownIcon,
   ImagePlusIcon,
   Loader2Icon,
   PackagePlusIcon,
@@ -14,6 +13,14 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select as SelectRoot,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
 import {
   createEquipmentAction,
   uploadEquipmentImageAction,
@@ -28,12 +35,6 @@ import {
   type EquipmentInput,
   type RentalType,
 } from "@/lib/fetch"
-
-const selectClassName =
-  "h-9 w-full appearance-none rounded-lg border border-input bg-transparent px-2.5 pr-8 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
-
-const textareaClassName =
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
 
 export default function AddEquipmentPage() {
   const { data: session, isPending } = useSession()
@@ -233,12 +234,13 @@ export default function AddEquipmentPage() {
           <p className="text-sm text-muted-foreground">
             You need to sign in with an owner account to add equipment.
           </p>
-          <Link
-            href="/sign-in"
-            className="inline-flex h-10 items-center justify-center rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
+          <Button
+            nativeButton={false}
+            render={<Link href="/sign-in" />}
+            className="h-10 rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
           >
             Go to sign in
-          </Link>
+          </Button>
         </div>
       </section>
     )
@@ -282,14 +284,17 @@ export default function AddEquipmentPage() {
               </Field>
 
               <Field label="Category" htmlFor="category" required>
-                <Select id="category" name="category" required>
-                  <option value="" disabled>
-                    Select a category
-                  </option>
+                <Select
+                  id="category"
+                  name="category"
+                  required
+                  placeholder="Select a category"
+                  items={EQUIPMENT_CATEGORIES}
+                >
                   {EQUIPMENT_CATEGORIES.map((category) => (
-                    <option key={category.value} value={category.value}>
+                    <SelectItem key={category.value} value={category.value}>
                       {category.label}
-                    </option>
+                    </SelectItem>
                   ))}
                 </Select>
               </Field>
@@ -301,14 +306,14 @@ export default function AddEquipmentPage() {
                 hint="Include what is in the box, its use case and any accessories."
                 className="md:col-span-2"
               >
-                <textarea
+                <Textarea
                   id="description"
                   name="description"
                   placeholder="Describe the equipment, what it is best used for and anything included with the rental."
                   minLength={20}
                   maxLength={2000}
                   required
-                  className={textareaClassName}
+                  className="min-h-24"
                 />
               </Field>
 
@@ -348,11 +353,12 @@ export default function AddEquipmentPage() {
                   name="condition"
                   required
                   defaultValue="good"
+                  items={EQUIPMENT_CONDITIONS}
                 >
                   {EQUIPMENT_CONDITIONS.map((condition) => (
-                    <option key={condition.value} value={condition.value}>
+                    <SelectItem key={condition.value} value={condition.value}>
                       {condition.label}
-                    </option>
+                    </SelectItem>
                   ))}
                 </Select>
               </Field>
@@ -391,11 +397,12 @@ export default function AddEquipmentPage() {
                   name="rentalType"
                   required
                   defaultValue="daily"
+                  items={RENTAL_TYPES}
                 >
                   {RENTAL_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
+                    <SelectItem key={type.value} value={type.value}>
                       {type.label}
-                    </option>
+                    </SelectItem>
                   ))}
                 </Select>
               </Field>
@@ -494,14 +501,14 @@ export default function AddEquipmentPage() {
             />
 
             <Field label="Terms and conditions" htmlFor="terms" required>
-              <textarea
+              <Textarea
                 id="terms"
                 name="terms"
                 placeholder="e.g. A refundable deposit is required. The renter is responsible for any damage during the rental period."
                 minLength={10}
                 maxLength={3000}
                 required
-                className={`${textareaClassName} min-h-32`}
+                className="min-h-32"
               />
             </Field>
           </div>
@@ -631,26 +638,33 @@ function Select({
   name,
   required = false,
   defaultValue,
+  placeholder,
+  items,
   children,
 }: {
   id: string
   name: string
   required?: boolean
   defaultValue?: string
+  placeholder?: string
+  items: ReadonlyArray<{ value: string; label: string }>
   children: React.ReactNode
 }) {
   return (
-    <div className="relative">
-      <select
+    <SelectRoot
+      name={name}
+      required={required}
+      defaultValue={defaultValue}
+      items={items}
+    >
+      <SelectTrigger
         id={id}
-        name={name}
-        required={required}
-        defaultValue={defaultValue}
-        className={selectClassName}
+        className="h-9 w-full rounded-lg border-input bg-transparent px-2.5 text-sm"
       >
-        {children}
-      </select>
-      <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-    </div>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+
+      <SelectContent>{children}</SelectContent>
+    </SelectRoot>
   )
 }

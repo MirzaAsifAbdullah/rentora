@@ -3,6 +3,8 @@
 import { CalendarPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { Button } from "@/components/ui/button"
+
 type BookingButtonProps = {
   equipmentName: string
   disabled?: boolean
@@ -14,7 +16,7 @@ export function BookingButton({
   disabled = false,
 }: BookingButtonProps) {
   return (
-    <button
+    <Button
       type="button"
       disabled={disabled}
       onClick={() =>
@@ -22,10 +24,11 @@ export function BookingButton({
           `Booking for "${equipmentName}" is coming soon. The rental request flow is not live yet.`
         )
       }
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2b2118] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#80bd50] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#80bd50]/40 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600"
+      size="lg"
+      className="h-12 w-full gap-2 rounded-full bg-[#2b2118] text-sm font-semibold text-white hover:bg-[#80bd50]"
     >
       <CalendarPlusIcon className="size-4" />
       {disabled ? "Currently unavailable" : "Request booking"}
-    </button>
+    </Button>
   )
 }

@@ -7,11 +7,13 @@ export const EQUIPMENT_CATEGORY_SHORT_LABELS: Record<
   construction: "Construction",
   "power-tools": "Power Tools",
   "garden-outdoor": "Garden",
+  agriculture: "Agriculture",
   "photography-video": "Photo & Video",
   "audio-dj": "Audio & DJ",
   "event-party": "Event & Party",
   cleaning: "Cleaning",
   automotive: "Automotive",
+  electronics: "Electronics",
   camping: "Camping",
   "sports-fitness": "Sports",
   other: "Other",
@@ -24,6 +26,8 @@ export const EQUIPMENT_CATEGORY_TONES: Record<EquipmentCategory, string> = {
     "bg-violet-100 text-violet-700 hover:bg-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25",
   "garden-outdoor":
     "bg-emerald-100 text-emerald-700 hover:bg-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25",
+  agriculture:
+    "bg-green-100 text-green-700 hover:bg-green-200/80 dark:bg-green-500/15 dark:text-green-300 dark:hover:bg-green-500/25",
   "photography-video":
     "bg-sky-100 text-sky-700 hover:bg-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25",
   "audio-dj":
@@ -34,6 +38,8 @@ export const EQUIPMENT_CATEGORY_TONES: Record<EquipmentCategory, string> = {
     "bg-cyan-100 text-cyan-700 hover:bg-cyan-200/80 dark:bg-cyan-500/15 dark:text-cyan-300 dark:hover:bg-cyan-500/25",
   automotive:
     "bg-amber-100 text-amber-700 hover:bg-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25",
+  electronics:
+    "bg-indigo-100 text-indigo-700 hover:bg-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25",
   camping:
     "bg-lime-100 text-lime-700 hover:bg-lime-200/80 dark:bg-lime-500/15 dark:text-lime-300 dark:hover:bg-lime-500/25",
   "sports-fitness":

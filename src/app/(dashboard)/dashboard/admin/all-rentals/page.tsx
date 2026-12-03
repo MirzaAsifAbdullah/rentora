@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ShieldCheckIcon } from "lucide-react"
 
 import { AllRentalsManager } from "@/components/Dashboard/admin/AllRentalsManager"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSession } from "@/lib/auth-client"
 
@@ -37,12 +38,13 @@ export default function AdminAllRentalsPage() {
           <p className="text-sm text-muted-foreground">
             You need to sign in with an admin account to monitor rentals.
           </p>
-          <Link
-            href="/sign-in"
-            className="inline-flex h-10 items-center justify-center rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
+          <Button
+            nativeButton={false}
+            render={<Link href="/sign-in" />}
+            className="h-10 rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
           >
             Go to sign in
-          </Link>
+          </Button>
         </div>
       </section>
     )

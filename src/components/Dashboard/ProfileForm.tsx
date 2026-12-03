@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
 import { updateProfileAction, type ProfileUpdateInput } from "@/lib/action"
 import { useSession } from "@/lib/auth-client"
 import type { UserRole } from "@/lib/roles"
@@ -69,12 +70,13 @@ export function ProfileForm({ title, description }: ProfileFormProps) {
           <p className="text-sm text-muted-foreground">
             You need to sign in to view your profile.
           </p>
-          <Link
-            href="/sign-in"
-            className="inline-flex h-10 items-center justify-center rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
+          <Button
+            nativeButton={false}
+            render={<Link href="/sign-in" />}
+            className="h-10 rounded-none bg-[#80bd50] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6da640]"
           >
             Go to sign in
-          </Link>
+          </Button>
         </div>
       </section>
     )
@@ -272,7 +274,7 @@ function ProfileEditor({
           </div>
 
           <Field label="Address" htmlFor="profile-address">
-            <textarea
+            <Textarea
               id="profile-address"
               value={form.address}
               onChange={(event) => updateField("address", event.target.value)}
@@ -280,7 +282,7 @@ function ProfileEditor({
               disabled={saving}
               maxLength={160}
               rows={3}
-              className="flex min-h-[76px] w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30"
+              className="min-h-[76px]"
             />
           </Field>
 

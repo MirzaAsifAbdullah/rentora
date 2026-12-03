@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/roles";
@@ -86,7 +87,8 @@ export default function SignInPage() {
           Rentora<span className="text-[#80bd50]">.</span>
         </Link>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-7 shadow-2xl backdrop-blur-2xl sm:p-9">
+        <Card className="rounded-2xl border border-white/10 bg-white/[0.06] ring-0 p-7 shadow-2xl backdrop-blur-2xl sm:p-9 [--card-spacing:0px]">
+          <CardContent className="px-0">
           <div className="mb-8 text-center">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500">
               <LockKeyhole className="h-7 w-7 text-white" />
@@ -139,14 +141,16 @@ export default function SignInPage() {
                   className="h-12 border-white/10 bg-white/5 pl-11 pr-12 text-white placeholder:text-gray-500"
                 />
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400 hover:bg-white/10 hover:text-white"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
               </div>
             </div>
 
@@ -187,7 +191,8 @@ export default function SignInPage() {
               Sign Up
             </Link>
           </p>
-        </div>
+          </CardContent>
+        </Card>
 
         <p className="mt-7 text-center text-xs text-gray-500">
           © 2026 Rentora. All rights reserved.

@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/roles";
@@ -251,33 +252,38 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
             </>
           ) : (
             <>
-              <Link
-                href="/sign-in"
-                className="inline-flex h-11 items-center justify-center rounded-md border border-white/70 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black"
+              <Button
+                nativeButton={false}
+                render={<Link href="/sign-in" />}
+                variant="outline"
+                className="h-11 rounded-md border-white/70 bg-transparent px-6 text-sm font-medium text-white hover:bg-white hover:text-black"
               >
                 Sign In
-              </Link>
+              </Button>
 
-              <Link
-                href="/sign-up"
-                className="inline-flex h-11 items-center justify-center rounded-md bg-[#80bd50] px-6 text-sm font-medium text-white transition-colors hover:bg-[#6da640]"
+              <Button
+                nativeButton={false}
+                render={<Link href="/sign-up" />}
+                className="h-11 rounded-md bg-[#80bd50] px-6 text-sm font-medium text-white hover:bg-[#6da640]"
               >
                 Register
-              </Link>
+              </Button>
             </>
           )}
 
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setIsOpen(!isOpen)}
-          className="text-white lg:hidden"
+          className="text-white hover:bg-white/10 hover:text-white lg:hidden"
           aria-label="Toggle navigation menu"
           aria-expanded={isOpen}
         >
           {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        </Button>
 
       </nav>
 
@@ -336,33 +342,45 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
                     );
                   })}
 
-                  <button
+                  <Button
                     type="button"
                     onClick={handleSignOut}
                     disabled={signingOut}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-base font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
+                    variant="ghost"
+                    className="h-auto w-full justify-start gap-2.5 rounded-xl px-3 py-2.5 text-base font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300"
                   >
                     <LogOut className="h-4 w-4" />
                     {signingOut ? "Logging out..." : "Log out"}
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <Link
-                    href="/sign-in"
-                    onClick={() => setIsOpen(false)}
-                    className="flex h-10 items-center justify-center rounded-md border border-white/70 bg-transparent text-sm font-medium text-white transition-colors hover:bg-white hover:text-black"
+                  <Button
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href="/sign-in"
+                        onClick={() => setIsOpen(false)}
+                      />
+                    }
+                    variant="outline"
+                    className="h-10 rounded-md border-white/70 bg-transparent text-sm font-medium text-white hover:bg-white hover:text-black"
                   >
                     Sign In
-                  </Link>
+                  </Button>
 
-                  <Link
-                    href="/sign-up"
-                    onClick={() => setIsOpen(false)}
-                    className="flex h-10 items-center justify-center rounded-md bg-[#80bd50] text-sm font-medium text-white transition-colors hover:bg-[#6da640]"
+                  <Button
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href="/sign-up"
+                        onClick={() => setIsOpen(false)}
+                      />
+                    }
+                    className="h-10 rounded-md bg-[#80bd50] text-sm font-medium text-white hover:bg-[#6da640]"
                   >
                     Register
-                  </Link>
+                  </Button>
                 </>
               )}
 

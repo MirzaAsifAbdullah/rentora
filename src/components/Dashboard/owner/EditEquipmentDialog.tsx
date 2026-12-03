@@ -1,11 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import {
-  ChevronDownIcon,
-  Loader2Icon,
-  SaveIcon,
-} from "lucide-react"
+import { Loader2Icon, SaveIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -18,7 +14,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import {
+  Select as SelectRoot,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 import { updateEquipmentAction, type ActionResult } from "@/lib/action"
 import {
   EQUIPMENT_CATEGORIES,
@@ -30,12 +34,6 @@ import {
   type EquipmentUpdateInput,
   type RentalType,
 } from "@/lib/fetch"
-
-const selectClassName =
-  "h-9 w-full appearance-none rounded-lg border border-input bg-transparent px-2.5 pr-8 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
-
-const textareaClassName =
-  "min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
 
 type FormState = {
   name: string
@@ -207,11 +205,12 @@ export function EditEquipmentDialog({
                 onChange={(value) =>
                   update("category", value as EquipmentCategory)
                 }
+                items={EQUIPMENT_CATEGORIES}
               >
                 {EQUIPMENT_CATEGORIES.map((category) => (
-                  <option key={category.value} value={category.value}>
+                  <SelectItem key={category.value} value={category.value}>
                     {category.label}
-                  </option>
+                  </SelectItem>
                 ))}
               </Select>
             </Field>
@@ -242,11 +241,12 @@ export function EditEquipmentDialog({
                 onChange={(value) =>
                   update("rentalType", value as RentalType)
                 }
+                items={RENTAL_TYPES}
               >
                 {RENTAL_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>
+                  <SelectItem key={type.value} value={type.value}>
                     {type.label}
-                  </option>
+                  </SelectItem>
                 ))}
               </Select>
             </Field>
@@ -277,11 +277,12 @@ export function EditEquipmentDialog({
                 onChange={(value) =>
                   update("condition", value as EquipmentCondition)
                 }
+                items={EQUIPMENT_CONDITIONS}
               >
                 {EQUIPMENT_CONDITIONS.map((condition) => (
-                  <option key={condition.value} value={condition.value}>
+                  <SelectItem key={condition.value} value={condition.value}>
                     {condition.label}
-                  </option>
+                  </SelectItem>
                 ))}
               </Select>
             </Field>
@@ -346,7 +347,7 @@ export function EditEquipmentDialog({
               required
               className="sm:col-span-2"
             >
-              <textarea
+              <Textarea
                 id="edit-description"
                 value={form.description}
                 onChange={(event) =>
@@ -355,7 +356,6 @@ export function EditEquipmentDialog({
                 minLength={20}
                 maxLength={2000}
                 required
-                className={textareaClassName}
               />
             </Field>
 
@@ -365,14 +365,13 @@ export function EditEquipmentDialog({
               required
               className="sm:col-span-2"
             >
-              <textarea
+              <Textarea
                 id="edit-terms"
                 value={form.terms}
                 onChange={(event) => update("terms", event.target.value)}
                 minLength={10}
                 maxLength={3000}
                 required
-                className={textareaClassName}
               />
             </Field>
           </div>
@@ -455,24 +454,33 @@ function Select({
   id,
   value,
   onChange,
+  items,
   children,
 }: {
   id: string
   value: string
   onChange: (value: string) => void
+  items: ReadonlyArray<{ value: string; label: string }>
   children: React.ReactNode
 }) {
   return (
-    <div className="relative">
-      <select
+    <SelectRoot
+      value={value}
+      onValueChange={(next) => {
+        if (next) {
+          onChange(next)
+        }
+      }}
+      items={items}
+    >
+      <SelectTrigger
         id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={selectClassName}
+        className="h-9 w-full rounded-lg border-input bg-transparent px-2.5 text-sm"
       >
-        {children}
-      </select>
-      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-    </div>
+        <SelectValue />
+      </SelectTrigger>
+
+      <SelectContent>{children}</SelectContent>
+    </SelectRoot>
   )
 }

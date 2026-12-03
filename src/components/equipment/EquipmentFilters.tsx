@@ -111,13 +111,15 @@ export function EquipmentFilters({
         </h2>
 
         {canClear ? (
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={clearAll}
-            className="text-xs font-semibold text-[#6da640] transition-colors hover:text-[#4f7d2a]"
+            className="h-auto p-0 text-xs font-semibold text-[#6da640] hover:text-[#4f7d2a]"
           >
             Reset
-          </button>
+          </Button>
         ) : null}
       </div>
 

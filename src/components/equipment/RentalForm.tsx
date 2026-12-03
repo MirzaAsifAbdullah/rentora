@@ -9,6 +9,12 @@ import {
   getEquipmentAvailability,
   type EquipmentAvailability,
 } from "@/lib/fetch"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
 import { formatPrice, getRentalUnit } from "@/lib/equipment-display"
 
 type RentalFormProps = {
@@ -193,7 +199,7 @@ export function RentalForm({
   }
 
   const inputClass =
-    "h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-[#80bd50] focus:ring-2 focus:ring-[#80bd50]/15"
+    "h-11 rounded-xl border-zinc-200 bg-white px-3 text-sm text-zinc-800 placeholder:text-zinc-400 focus-visible:border-[#80bd50] focus-visible:ring-[#80bd50]/15 dark:border-zinc-200 dark:bg-white"
 
   return (
     <form
@@ -212,8 +218,8 @@ export function RentalForm({
           </p>
         </div>
 
-        <span
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+        <Badge
+          className={`h-auto rounded-full border-0 px-3 py-1.5 text-xs font-semibold ${
             canRent
               ? "bg-emerald-50 text-emerald-700"
               : "bg-red-50 text-red-700"
@@ -224,10 +230,10 @@ export function RentalForm({
             : availabilityMatchesDates
               ? `${dateAvailability.availableQuantity} for these dates`
               : `${availableQuantity} in stock`}
-        </span>
+        </Badge>
       </div>
 
-      <div className="border-t border-zinc-100" />
+      <Separator className="bg-zinc-100" />
 
       <div>
         <h2 className="text-base font-bold text-zinc-900">
@@ -250,7 +256,7 @@ export function RentalForm({
           <div className="relative">
             <CalendarDays className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
 
-            <input
+            <Input
               id="startDate"
               type="date"
               required
@@ -272,7 +278,7 @@ export function RentalForm({
           <div className="relative">
             <CalendarDays className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
 
-            <input
+            <Input
               id="endDate"
               type="date"
               required
@@ -293,7 +299,7 @@ export function RentalForm({
           Quantity
         </label>
 
-        <input
+        <Input
           id="quantity"
           type="number"
           min={1}
@@ -335,7 +341,7 @@ export function RentalForm({
         <div className="relative">
           <Phone className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
 
-          <input
+          <Input
             id="phone"
             type="tel"
             required
@@ -358,7 +364,7 @@ export function RentalForm({
         <div className="relative">
           <MapPin className="absolute left-3 top-3 size-4 text-zinc-400" />
 
-          <input
+          <Input
             id="address"
             type="text"
             required
@@ -379,47 +385,49 @@ export function RentalForm({
           <span className="ml-1 font-normal text-zinc-400">(Optional)</span>
         </label>
 
-        <textarea
+        <Textarea
           id="instructions"
           rows={3}
           placeholder="Delivery instructions, additional requirements..."
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
-          className="w-full resize-none rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-[#80bd50] focus:ring-2 focus:ring-[#80bd50]/15"
+          className="resize-none rounded-xl border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-800 placeholder:text-zinc-400 focus-visible:border-[#80bd50] focus-visible:ring-[#80bd50]/15 dark:border-zinc-200 dark:bg-white"
         />
       </div>
 
-      <div className="rounded-2xl border border-zinc-200 bg-[#fafaf8] p-4">
-        <div className="flex justify-between text-sm text-zinc-500">
-          <span>
-            {rentalUnits} {rentalUnit}
-            {rentalUnits !== 1 ? "s" : ""} × {effectiveQuantity}
-          </span>
-          <span>{formatPrice(totalPrice)}</span>
-        </div>
+      <Card className="rounded-2xl bg-[#fafaf8] ring-1 ring-zinc-200 [--card-spacing:--spacing(4)]">
+        <CardContent>
+          <div className="flex justify-between text-sm text-zinc-500">
+            <span>
+              {rentalUnits} {rentalUnit}
+              {rentalUnits !== 1 ? "s" : ""} × {effectiveQuantity}
+            </span>
+            <span>{formatPrice(totalPrice)}</span>
+          </div>
 
-        <div className="my-3 border-t border-zinc-200" />
+          <Separator className="my-3 bg-zinc-200" />
 
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold text-zinc-800">Total amount</span>
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-bold text-zinc-800">Total amount</span>
 
-          <span className="text-xl font-bold text-[#5b8c35]">
-            {formatPrice(totalPrice)}
-          </span>
-        </div>
-      </div>
+            <span className="text-xl font-bold text-[#5b8c35]">
+              {formatPrice(totalPrice)}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
 
-      <button
+      <Button
         type="submit"
         disabled={
           isLoading || !canRent || duration <= 0 || checkingAvailability
         }
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2b2118] px-5 text-sm font-semibold text-white transition hover:bg-[#5b8c35] disabled:cursor-not-allowed disabled:bg-zinc-300"
+        className="h-12 w-full gap-2 rounded-xl bg-[#2b2118] text-sm font-semibold text-white hover:bg-[#5b8c35]"
       >
         <ShoppingBag className="size-4" />
 
         {isLoading ? "Redirecting to payment..." : "Pay & Rent"}
-      </button>
+      </Button>
 
       <p className="text-center text-xs text-zinc-400">
         Your rental request will be reviewed before confirmation.

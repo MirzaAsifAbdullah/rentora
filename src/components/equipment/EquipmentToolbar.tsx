@@ -11,6 +11,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { EquipmentFilters } from "@/components/equipment/EquipmentFilters"
 import { useEquipmentQuery } from "@/hooks/use-equipment-query"
 import {
@@ -59,24 +68,33 @@ export function EquipmentToolbar({ filters }: EquipmentToolbarProps) {
         className="flex h-11 flex-1 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50/70 py-1 pr-1 pl-4 transition-colors focus-within:border-[#80bd50] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#80bd50]/15"
       >
         <SearchIcon className="size-4 shrink-0 text-zinc-400" />
-        <input
+        <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search by equipment name, category or brand..."
           aria-label="Search equipment"
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-zinc-800 outline-none placeholder:text-zinc-400 sm:text-sm"
+          className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-[13px] text-zinc-800 shadow-none focus-visible:ring-0 sm:text-sm dark:bg-transparent"
         />
-        <button
+        <Button
           type="submit"
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#2b2118] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#80bd50] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#80bd50]/40"
+          size="lg"
+          className="h-9 shrink-0 rounded-full bg-[#2b2118] px-5 text-[13px] font-semibold text-white hover:bg-[#80bd50]"
         >
           Search
-        </button>
+        </Button>
       </form>
 
       <div className="flex items-center justify-between gap-2 sm:justify-end">
         <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-          <SheetTrigger className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-[13px] font-semibold text-zinc-700 transition-colors hover:border-[#80bd50] hover:text-[#4f7d2a] lg:hidden">
+          <SheetTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 gap-2 rounded-full border-zinc-200 bg-white px-4 text-[13px] font-semibold text-zinc-700 hover:border-[#80bd50] hover:bg-white hover:text-[#4f7d2a] lg:hidden"
+              />
+            }
+          >
             <SlidersHorizontalIcon className="size-4" />
             Filters
             {activeCount > 0 ? (
@@ -104,41 +122,41 @@ export function EquipmentToolbar({ filters }: EquipmentToolbarProps) {
           </SheetContent>
         </Sheet>
 
-        <label className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="hidden text-[11px] font-semibold tracking-wide text-zinc-400 uppercase sm:block">
             Sort by
           </span>
-          <span className="relative inline-flex">
-            <select
-              value={filters.sort}
-              onChange={(event) =>
-                changeSort(event.target.value as EquipmentSort)
+
+          <Select
+            items={EQUIPMENT_SORT_OPTIONS}
+            value={filters.sort}
+            onValueChange={(value) => {
+              if (value) {
+                changeSort(value as EquipmentSort)
               }
+            }}
+          >
+            <SelectTrigger
+              size="default"
               aria-label="Sort equipment"
-              className="h-10 appearance-none rounded-full border border-zinc-200 bg-white pr-9 pl-4 text-[13px] font-semibold text-zinc-700 outline-none transition-colors hover:border-[#80bd50] focus-visible:border-[#80bd50] focus-visible:ring-3 focus-visible:ring-[#80bd50]/15"
+              className="h-10 gap-2 rounded-full border-zinc-200 bg-white py-0 pr-2.5 pl-4 text-[13px] font-semibold text-zinc-700 hover:border-[#80bd50] focus-visible:border-[#80bd50]"
             >
+              <SelectValue />
+            </SelectTrigger>
+
+            <SelectContent align="end">
               {EQUIPMENT_SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className="py-1.5 text-[13px]"
+                >
                   {option.label}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="none"
-              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-zinc-400"
-            >
-              <path
-                d="m6 8 4 4 4-4"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </label>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
     </div>
   )

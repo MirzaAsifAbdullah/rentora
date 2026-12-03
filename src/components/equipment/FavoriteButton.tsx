@@ -6,6 +6,7 @@ import { HeartIcon } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "cn"
 
+import { Button } from "@/components/ui/button"
 import { addToWishlistAction, removeFromWishlistAction } from "@/lib/action"
 import { authClient } from "@/lib/auth-client"
 
@@ -70,8 +71,10 @@ export function FavoriteButton({
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="secondary"
+      size="icon"
       onClick={handleClick}
       disabled={isPending || saving}
       aria-pressed={saved}
@@ -82,8 +85,8 @@ export function FavoriteButton({
       }
       title={saved ? "Remove from wishlist" : "Save to wishlist"}
       className={cn(
-        "group/heart inline-flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/90 text-zinc-700 shadow-sm backdrop-blur transition-all hover:border-white hover:bg-white hover:text-rose-500 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/70 disabled:opacity-60",
-        saved && "border-white bg-white text-rose-500"
+        "group/heart size-9 rounded-full border border-white/70 bg-white/90 text-zinc-700 shadow-sm backdrop-blur hover:border-white hover:bg-white hover:text-rose-500 focus-visible:ring-white/70",
+        saved && "border-white bg-white text-rose-500 hover:bg-white hover:text-rose-500"
       )}
     >
       <HeartIcon
@@ -92,6 +95,6 @@ export function FavoriteButton({
           saved && "fill-rose-500"
         )}
       />
-    </button>
+    </Button>
   )
 }

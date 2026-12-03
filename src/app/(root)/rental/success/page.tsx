@@ -17,6 +17,9 @@ import {
 } from "lucide-react"
 
 import { API_BASE_URL } from "@/lib/fetch"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 
 type CheckoutSessionStatus = {
   sessionId: string
@@ -158,41 +161,46 @@ function RentalSuccessContent() {
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">
-        <Loader2 className="mx-auto size-10 animate-spin text-[#6da640]" />
-        <h2 className="mt-5 text-lg font-semibold text-zinc-900">
-          Verifying your payment
-        </h2>
-        <p className="mt-2 text-sm text-zinc-500">
-          Please wait while we confirm your transaction.
-        </p>
-      </div>
+      <Card className="rounded-3xl bg-white py-12 text-center ring-1 ring-zinc-200 shadow-sm [--card-spacing:0px]">
+        <CardContent className="px-6">
+          <Loader2 className="mx-auto size-10 animate-spin text-[#6da640]" />
+          <h2 className="mt-5 text-lg font-semibold text-zinc-900">
+            Verifying your payment
+          </h2>
+          <p className="mt-2 text-sm text-zinc-500">
+            Please wait while we confirm your transaction.
+          </p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (displayError) {
     return (
-      <div className="rounded-3xl border border-zinc-200 bg-white p-10 text-center shadow-sm">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-red-50 text-red-600">
-          <XCircle className="size-8" />
-        </div>
+      <Card className="rounded-3xl bg-white py-10 text-center ring-1 ring-zinc-200 shadow-sm [--card-spacing:0px]">
+        <CardContent className="px-6">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <XCircle className="size-8" />
+          </div>
 
-        <h1 className="mt-5 text-2xl font-bold text-zinc-900">
-          Payment verification failed
-        </h1>
+          <h1 className="mt-5 text-2xl font-bold text-zinc-900">
+            Payment verification failed
+          </h1>
 
-        <p className="mt-3 text-sm leading-6 text-zinc-500">
-          {displayError}
-        </p>
+          <p className="mt-3 text-sm leading-6 text-zinc-500">
+            {displayError}
+          </p>
 
-        <button
-          onClick={refresh}
-          className="mt-7 inline-flex h-11 items-center gap-2 rounded-xl bg-[#2b2118] px-5 text-sm font-semibold text-white transition hover:bg-[#5b8c35]"
-        >
-          <RefreshCw className="size-4" />
-          Try again
-        </button>
-      </div>
+          <Button
+            onClick={refresh}
+            size="lg"
+            className="mt-7 h-11 gap-2 rounded-xl bg-[#2b2118] text-sm font-semibold text-white hover:bg-[#5b8c35]"
+          >
+            <RefreshCw className="size-4" />
+            Try again
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
@@ -223,7 +231,7 @@ function RentalSuccessContent() {
   const StatusIcon = statusConfig.icon
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
+    <Card className="gap-0 overflow-hidden rounded-3xl bg-white py-0 ring-1 ring-zinc-200 shadow-sm [--card-spacing:0px]">
 
       <div className="px-6 py-10 text-center sm:px-10 sm:py-12">
 
@@ -278,40 +286,50 @@ function RentalSuccessContent() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-              <div className="rounded-2xl border border-zinc-200 p-4">
-                <div className="flex items-center gap-2 text-zinc-400">
-                  <CalendarDays className="size-4" />
-                  <span className="text-xs font-medium uppercase">
-                    Rental period
-                  </span>
-                </div>
+              <Card
+                size="sm"
+                className="rounded-2xl bg-white ring-1 ring-zinc-200 [--card-spacing:--spacing(4)]"
+              >
+                <CardContent>
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <CalendarDays className="size-4" />
+                    <span className="text-xs font-medium uppercase">
+                      Rental period
+                    </span>
+                  </div>
 
-                <p className="mt-3 text-sm font-semibold text-zinc-900">
-                  {status.rental.startDate}
-                </p>
-                <p className="my-1 text-xs text-zinc-400">
-                  to
-                </p>
-                <p className="text-sm font-semibold text-zinc-900">
-                  {status.rental.endDate}
-                </p>
-              </div>
+                  <p className="mt-3 text-sm font-semibold text-zinc-900">
+                    {status.rental.startDate}
+                  </p>
+                  <p className="my-1 text-xs text-zinc-400">
+                    to
+                  </p>
+                  <p className="text-sm font-semibold text-zinc-900">
+                    {status.rental.endDate}
+                  </p>
+                </CardContent>
+              </Card>
 
-              <div className="rounded-2xl border border-zinc-200 p-4">
-                <div className="flex items-center gap-2 text-zinc-400">
-                  <Package className="size-4" />
-                  <span className="text-xs font-medium uppercase">
-                    Quantity
-                  </span>
-                </div>
+              <Card
+                size="sm"
+                className="rounded-2xl bg-white ring-1 ring-zinc-200 [--card-spacing:--spacing(4)]"
+              >
+                <CardContent>
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <Package className="size-4" />
+                    <span className="text-xs font-medium uppercase">
+                      Quantity
+                    </span>
+                  </div>
 
-                <p className="mt-3 text-2xl font-bold text-zinc-900">
-                  {status.rental.quantity}
-                </p>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Unit(s)
-                </p>
-              </div>
+                  <p className="mt-3 text-2xl font-bold text-zinc-900">
+                    {status.rental.quantity}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Unit(s)
+                  </p>
+                </CardContent>
+              </Card>
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
@@ -327,67 +345,81 @@ function RentalSuccessContent() {
               </span>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-zinc-900">
-                  Rental status
-                </p>
+            <Card
+              size="sm"
+              className="rounded-2xl bg-white ring-1 ring-zinc-200 [--card-spacing:--spacing(4)]"
+            >
+              <CardContent>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-zinc-900">
+                    Rental status
+                  </p>
 
-                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                  {rentalInfo.label}
-                </span>
-              </div>
+                  <Badge
+                    variant="secondary"
+                    className="h-auto rounded-full border-0 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700"
+                  >
+                    {rentalInfo.label}
+                  </Badge>
+                </div>
 
-              {rentalInfo.hint && (
-                <p className="mt-2 text-xs leading-5 text-zinc-500">
-                  {rentalInfo.hint}
-                </p>
-              )}
-            </div>
+                {rentalInfo.hint && (
+                  <p className="mt-2 text-xs leading-5 text-zinc-500">
+                    {rentalInfo.hint}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
 
           </div>
         </>
       )}
 
       {paid && !rentalSaved && (
-        <div className="mx-6 mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:mx-8">
-          <h3 className="font-semibold text-amber-800">
-            Payment confirmed, rental not saved yet
-          </h3>
+        <Card className="mx-6 mb-6 rounded-2xl border border-amber-200 bg-amber-50 ring-0 [--card-spacing:--spacing(5)] sm:mx-8">
+          <CardContent>
+            <h3 className="font-semibold text-amber-800">
+              Payment confirmed, rental not saved yet
+            </h3>
 
-          <p className="mt-2 text-sm leading-6 text-amber-700">
-            Stripe confirmed your payment, but the rental was
-            not returned by the server. Refresh the status to
-            ask the server to save it again. If the problem
-            continues, check your Express server logs and the
-            rentals collection.
-          </p>
-        </div>
+            <p className="mt-2 text-sm leading-6 text-amber-700">
+              Stripe confirmed your payment, but the rental was
+              not returned by the server. Refresh the status to
+              ask the server to save it again. If the problem
+              continues, check your Express server logs and the
+              rentals collection.
+            </p>
+          </CardContent>
+        </Card>
       )}
 
       <div className="border-t border-zinc-100 bg-[#fafaf8] p-6 sm:px-8">
         <div className="flex flex-col gap-3 sm:flex-row">
 
-          <button
+          <Button
             type="button"
             onClick={refresh}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
+            variant="outline"
+            size="lg"
+            className="h-12 flex-1 gap-2 rounded-xl border-zinc-200 bg-white text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
           >
             <RefreshCw className="size-4" />
             Refresh status
-          </button>
+          </Button>
 
-          <Link
-            href="/equipment"
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2b2118] px-5 text-sm font-semibold text-white transition hover:bg-[#5b8c35]"
+          <Button
+            nativeButton={false}
+            render={<Link href="/equipment" />}
+            size="lg"
+            className="h-12 flex-1 gap-2 rounded-xl bg-[#2b2118] text-sm font-semibold text-white hover:bg-[#5b8c35]"
           >
             Browse equipment
             <ArrowRight className="size-4" />
-          </Link>
+          </Button>
 
         </div>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -411,12 +443,14 @@ export default function RentalSuccessPage() {
 
         <Suspense
           fallback={
-            <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">
-              <Loader2 className="mx-auto size-8 animate-spin text-[#6da640]" />
-              <p className="mt-4 text-sm text-zinc-500">
-                Loading checkout...
-              </p>
-            </div>
+            <Card className="rounded-3xl bg-white py-12 text-center ring-1 ring-zinc-200 shadow-sm [--card-spacing:0px]">
+              <CardContent className="px-6">
+                <Loader2 className="mx-auto size-8 animate-spin text-[#6da640]" />
+                <p className="mt-4 text-sm text-zinc-500">
+                  Loading checkout...
+                </p>
+              </CardContent>
+            </Card>
           }
         >
           <RentalSuccessContent />

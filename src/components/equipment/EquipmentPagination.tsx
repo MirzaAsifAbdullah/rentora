@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { cn } from "cn"
 
+import { Button } from "@/components/ui/button"
 import {
   buildEquipmentSearchParams,
   type EquipmentFilters,
@@ -62,19 +63,28 @@ export function EquipmentPagination({
       className="mt-9 flex flex-wrap items-center justify-center gap-1.5"
     >
       {page > 1 ? (
-        <Link
-          href={pageHref(filters, page - 1)}
+        <Button
+          nativeButton={false}
+          render={<Link href={pageHref(filters, page - 1)} />}
           aria-label="Previous page"
-          className="inline-flex h-9 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-600 transition-colors hover:border-[#80bd50] hover:text-[#4f7d2a]"
+          variant="outline"
+          size="lg"
+          className="h-9 gap-1 rounded-full border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-600 hover:border-[#80bd50] hover:bg-white hover:text-[#4f7d2a]"
         >
           <ChevronLeftIcon className="size-4" />
           Prev
-        </Link>
+        </Button>
       ) : (
-        <span className="inline-flex h-9 items-center gap-1 rounded-full border border-zinc-100 bg-zinc-50 px-3 text-[12px] font-semibold text-zinc-300">
+        <Button
+          disabled
+          aria-label="Previous page"
+          variant="outline"
+          size="lg"
+          className="h-9 gap-1 rounded-full border-zinc-100 bg-zinc-50 px-3 text-[12px] font-semibold text-zinc-300"
+        >
           <ChevronLeftIcon className="size-4" />
           Prev
-        </span>
+        </Button>
       )}
 
       {items.map((item) => {
@@ -93,37 +103,49 @@ export function EquipmentPagination({
         const isCurrent = item === page
 
         return (
-          <Link
+          <Button
             key={item}
-            href={pageHref(filters, item)}
+            nativeButton={false}
+            render={<Link href={pageHref(filters, item)} />}
             aria-current={isCurrent ? "page" : undefined}
             aria-label={`Page ${item}`}
+            variant={isCurrent ? "default" : "outline"}
+            size="icon-lg"
             className={cn(
-              "inline-flex size-9 items-center justify-center rounded-full border text-[12px] font-semibold transition-colors",
+              "rounded-full border text-[12px] font-semibold",
               isCurrent
-                ? "border-[#2b2118] bg-[#2b2118] text-white"
-                : "border-zinc-200 bg-white text-zinc-600 hover:border-[#80bd50] hover:text-[#4f7d2a]"
+                ? "border-[#2b2118] bg-[#2b2118] text-white hover:bg-[#2b2118]/90"
+                : "border-zinc-200 bg-white text-zinc-600 hover:border-[#80bd50] hover:bg-white hover:text-[#4f7d2a]"
             )}
           >
             {item}
-          </Link>
+          </Button>
         )
       })}
 
       {page < totalPages ? (
-        <Link
-          href={pageHref(filters, page + 1)}
+        <Button
+          nativeButton={false}
+          render={<Link href={pageHref(filters, page + 1)} />}
           aria-label="Next page"
-          className="inline-flex h-9 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-600 transition-colors hover:border-[#80bd50] hover:text-[#4f7d2a]"
+          variant="outline"
+          size="lg"
+          className="h-9 gap-1 rounded-full border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-600 hover:border-[#80bd50] hover:bg-white hover:text-[#4f7d2a]"
         >
           Next
           <ChevronRightIcon className="size-4" />
-        </Link>
+        </Button>
       ) : (
-        <span className="inline-flex h-9 items-center gap-1 rounded-full border border-zinc-100 bg-zinc-50 px-3 text-[12px] font-semibold text-zinc-300">
+        <Button
+          disabled
+          aria-label="Next page"
+          variant="outline"
+          size="lg"
+          className="h-9 gap-1 rounded-full border-zinc-100 bg-zinc-50 px-3 text-[12px] font-semibold text-zinc-300"
+        >
           Next
           <ChevronRightIcon className="size-4" />
-        </span>
+        </Button>
       )}
     </nav>
   )

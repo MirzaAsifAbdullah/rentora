@@ -1,14 +1,13 @@
 import Link from "next/link"
-import {
-  ArrowRightIcon,
-  MapPinIcon,
-  SparklesIcon,
-} from "lucide-react"
+import { ArrowRightIcon, MapPinIcon, SparklesIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { EquipmentCategoryIcon } from "@/components/equipment/EquipmentCategoryIcon"
 import { FavoriteButton } from "@/components/equipment/FavoriteButton"
 import { EquipmentImage } from "@/components/equipment/EquipmentImage"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import type { Equipment } from "@/lib/fetch"
 import {
   formatPrice,
@@ -43,7 +42,7 @@ export function EquipmentCard({
     .join(" · ")
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#80bd50]/40 hover:shadow-[0_18px_40px_-24px_rgba(32,54,20,0.45)]">
+    <Card className="group h-full gap-0 rounded-2xl bg-white pt-0 pb-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-zinc-200/80 [--card-spacing:0px] transition-all duration-300 hover:-translate-y-0.5 hover:ring-[#80bd50]/40 hover:shadow-[0_18px_40px_-24px_rgba(32,54,20,0.45)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100">
         <EquipmentImage
           src={equipment.image}
@@ -59,24 +58,24 @@ export function EquipmentCard({
             onRemoved={onWishlistRemoved}
           />
 
-          <span
+          <Badge
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm backdrop-blur",
+              "h-auto items-center gap-1.5 rounded-full border-0 px-2.5 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-white uppercase shadow-sm backdrop-blur",
               available ? "bg-emerald-600/95" : "bg-zinc-700/90"
             )}
           >
             <span
               className={cn(
-                "size-1.5 rounded-full",
+                "size-1.5 shrink-0 rounded-full",
                 available ? "bg-white" : "bg-zinc-300"
               )}
             />
             {available ? "Available" : "Unavailable"}
-          </span>
+          </Badge>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <CardContent className="flex flex-1 flex-col p-4">
         <div className="min-w-0">
           <h3 className="truncate text-[15px] font-semibold text-zinc-900">
             {equipment.name}
@@ -87,22 +86,22 @@ export function EquipmentCard({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span
+          <Badge
             className={cn(
-              "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold",
+              "h-auto items-center gap-1 rounded-md border-0 px-2 py-1 text-[11px] font-semibold",
               categoryTone
             )}
           >
-            <EquipmentCategoryIcon
-              category={equipment.category}
-              className="size-3"
-            />
+            <EquipmentCategoryIcon category={equipment.category} />
             {getCategoryShortLabel(equipment.category)}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600">
-            <SparklesIcon className="size-3 text-zinc-400" />
+          </Badge>
+          <Badge
+            variant="secondary"
+            className="h-auto items-center gap-1 rounded-md border-0 bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600"
+          >
+            <SparklesIcon />
             {getConditionLabel(equipment.condition)}
-          </span>
+          </Badge>
         </div>
 
         <div className="mt-3 flex items-center gap-1.5 text-[12px] text-zinc-500">
@@ -125,15 +124,17 @@ export function EquipmentCard({
             </p>
           </div>
 
-          <Link
-            href={detailsHref}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#2b2118] px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#80bd50] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#80bd50]/40"
+          <Button
+            nativeButton={false}
+            render={<Link href={detailsHref} />}
+            size="sm"
+            className="h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#2b2118] px-3.5 text-[11px] font-semibold text-white hover:bg-[#80bd50]"
           >
             View Details
-            <ArrowRightIcon className="size-3.5" />
-          </Link>
+            <ArrowRightIcon />
+          </Button>
         </div>
-      </div>
-    </article>
+      </CardContent>
+    </Card>
   )
 }

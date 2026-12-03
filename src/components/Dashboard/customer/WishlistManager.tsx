@@ -151,13 +151,14 @@ function EmptyState() {
       <p className="mt-1.5 max-w-sm text-sm leading-6 text-zinc-500">
         Tap the heart on any equipment to save it here for later.
       </p>
-      <Link
-        href="/equipment"
-        className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#80bd50]"
+      <Button
+        nativeButton={false}
+        render={<Link href="/equipment" />}
+        className="mt-5 h-10 gap-2 rounded-full bg-[#2b2118] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#80bd50]"
       >
         <SearchIcon className="size-3.5" />
         Browse equipment
-      </Link>
+      </Button>
     </div>
   )
 }

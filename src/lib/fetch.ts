@@ -4,11 +4,13 @@ export const EQUIPMENT_CATEGORIES = [
   { value: "construction", label: "Construction & Heavy Equipment" },
   { value: "power-tools", label: "Power Tools" },
   { value: "garden-outdoor", label: "Garden & Outdoor" },
+  { value: "agriculture", label: "Agriculture Equipment" },
   { value: "photography-video", label: "Photography & Video" },
   { value: "audio-dj", label: "Audio & DJ" },
   { value: "event-party", label: "Event & Party" },
   { value: "cleaning", label: "Cleaning Equipment" },
   { value: "automotive", label: "Automotive & Transport" },
+  { value: "electronics", label: "Electronics" },
   { value: "camping", label: "Camping & Hiking" },
   { value: "sports-fitness", label: "Sports & Fitness" },
   { value: "other", label: "Other" },
@@ -233,7 +235,6 @@ const SORT_VALUES = new Set<string>(
 
 /* Category values written by older versions of the owner form; still in the database, so the UI normalises them. */
 export const LEGACY_CATEGORY_ALIASES: Record<string, EquipmentCategory> = {
-  electronics: "other",
   "tools-equipment": "power-tools",
   "outdoor-equipment": "camping",
   photography: "photography-video",
@@ -461,6 +462,37 @@ export async function getEquipmentList(
     limit: data.limit ?? EQUIPMENT_PAGE_SIZE,
     totalPages: data.totalPages ?? 1,
   }
+}
+
+export async function getFeaturedEquipment(
+  limit = 6
+): Promise<Equipment[]> {
+  const params = new URLSearchParams({
+    paginate: "true",
+    limit: String(limit),
+    sort: "newest",
+  })
+
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-search?${params.toString()}`,
+    { cache: "no-store" }
+  )
+
+  if (!response.ok) {
+    throw new Error("Failed to load featured equipment.")
+  }
+
+  const data = (await response.json()) as
+    | EquipmentListResponse
+    | Equipment[]
+
+  // The backend already applies `limit` in MongoDB; the slice only guards older array responses.
+  const items = Array.isArray(data) ? data : (data.items ?? [])
+
+  return items.slice(0, limit).map((equipment) => ({
+    ...equipment,
+    isAvailable: equipment.isAvailable !== false,
+  }))
 }
 
 export async function getWishlist(email: string): Promise<WishlistItem[]> {
