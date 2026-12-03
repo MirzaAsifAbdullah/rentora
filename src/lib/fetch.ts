@@ -139,6 +139,22 @@ export type OwnerRental = {
   createdAt: string | null
 }
 
+/** A booking as seen by the customer who placed it. */
+export type CustomerRental = {
+  _id: string
+  equipmentId: string
+  equipmentName: string
+  startDate: string
+  endDate: string
+  days: number
+  quantity: number
+  totalPrice: number
+  currency: string
+  paymentStatus: RentalPaymentStatus
+  rentalStatus: RentalBookingStatus
+  createdAt: string | null
+}
+
 export type AdminStats = {
   customers: number
   owners: number

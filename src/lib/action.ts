@@ -9,6 +9,7 @@ import {
   type AdminRental,
   type AdminStats,
   type AdminUser,
+  type CustomerRental,
   type Equipment,
   type EquipmentInput,
   type EquipmentStatus,
@@ -52,6 +53,21 @@ async function getOwner() {
     email: session.user.email,
     name: session.user.name ?? "",
   }
+}
+
+/* Reads the signed-in customer from Better Auth; only their own email is sent to Express. */
+async function getCustomer() {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session?.user?.email) {
+    throw new Error("Please sign in with a customer account.")
+  }
+
+  if (session.user.role !== "customer") {
+    throw new Error("Only customer accounts can view their rentals.")
+  }
+
+  return session.user.email
 }
 
 /* Reads the signed-in admin from Better Auth; Express re-checks that role in MongoDB before doing anything. */
@@ -257,6 +273,32 @@ export async function getOwnerRentalsAction(): Promise<ActionResult<OwnerRental[
     }
 
     return { success: true, data: data as OwnerRental[] }
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) }
+  }
+}
+
+export async function getCustomerRentalsAction(): Promise<
+  ActionResult<CustomerRental[]>
+> {
+  try {
+    const email = await getCustomer()
+
+    const response = await fetch(
+      `${API_BASE_URL}/customer-rentals?customerEmail=${encodeURIComponent(email)}`,
+      { cache: "no-store" }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data?.message ?? "Failed to load your rentals.",
+      }
+    }
+
+    return { success: true, data: data as CustomerRental[] }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }
