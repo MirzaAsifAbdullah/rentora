@@ -30,7 +30,7 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "All Equipment", href: "/equipment" },
   { name: "About Us", href: "/about" },
-  { name: "Contact Us", href: "/contact" },
+  { name: "Contact Us", href: "/contact-us" },
 ];
 
 function getAccountLinks(role: unknown) {
