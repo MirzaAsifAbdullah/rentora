@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { formatPrice, getRentalUnit } from "@/lib/equipment-display"
+import { getAuthToken } from "@/lib/auth-client"
 
 type RentalFormProps = {
   equipmentId: string
@@ -159,11 +160,17 @@ export function RentalForm({
     try {
       setIsLoading(true)
 
+      const token = await getAuthToken()
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      }
+      if (token) {
+        headers.Authorization = `Bearer ${token}`
+      }
+
       const response = await fetch(`${API_BASE_URL}/create-checkout-session`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers,
         body: JSON.stringify({
           equipmentId,
           startDate,
@@ -178,6 +185,9 @@ export function RentalForm({
       const data = await response.json()
 
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Please sign in again to continue.")
+        }
         throw new Error(data.message || "Payment session creation failed")
       }
 

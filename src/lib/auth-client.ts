@@ -2,6 +2,7 @@ import {
   inferAdditionalFields,
   inferOrgAdditionalFields,
   organizationClient,
+  jwtClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react"
 import { auth } from "./auth";
@@ -16,7 +17,23 @@ export const authClient = createAuthClient({
     organizationClient({
       schema: inferOrgAdditionalFields<typeof auth>(),
     }),
+    jwtClient(),
   ],
 });
 
 export const { signIn, signUp, signOut, useSession } = authClient;
+
+/* Gets a JWT for calling the Express API; returns null if the user is not signed in. */
+export async function getAuthToken(): Promise<string | null> {
+  try {
+    const response = await authClient.$fetch<{ token: string }>("/token", {
+      method: "GET",
+    });
+    if (response.error || !response.data?.token) {
+      return null;
+    }
+    return response.data.token;
+  } catch {
+    return null;
+  }
+}

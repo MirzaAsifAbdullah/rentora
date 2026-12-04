@@ -5,7 +5,6 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import {
   API_BASE_URL,
-  getWishlist as fetchWishlist,
   type AdminRental,
   type AdminStats,
   type AdminUser,
@@ -55,6 +54,27 @@ async function getOwner() {
   }
 }
 
+/* Fetches a JWT (for Express API) using the current session cookies/headers. */
+async function getServerAuthToken(): Promise<string | null> {
+  try {
+    const baseURL =
+      process.env.BETTER_AUTH_URL ||
+      (process.env.NODE_ENV === "development"
+        ? "http://localhost:3000"
+        : "");
+    const response = await fetch(`${baseURL}/api/auth/token`, {
+      method: "GET",
+      headers: await headers(),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const data = (await response.json().catch(() => null)) as { token?: string } | null;
+    return data?.token || null;
+  } catch {
+    return null;
+  }
+}
+
 /* Reads the signed-in customer from Better Auth; only their own email is sent to Express. */
 async function getCustomer() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -101,9 +121,34 @@ export async function getWishlistAction(): Promise<
 > {
   try {
     const email = await getSessionEmail()
-    const items = await fetchWishlist(email)
+    const token = await getServerAuthToken()
+    const response = await fetch(
+      `${API_BASE_URL}/wishlist/${encodeURIComponent(email)}`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
+    )
 
-    return { success: true, data: items }
+    if (!response.ok) {
+      const data = await response.json().catch(() => null)
+      return {
+        success: false,
+        message: (data as { message?: string } | null)?.message ?? "Failed to load the wishlist.",
+      }
+    }
+
+    const items = (await response.json()) as WishlistItem[]
+    return {
+      success: true,
+      data: items.map((item) => ({
+        ...item,
+        equipment: {
+          ...item.equipment,
+          isAvailable: item.equipment.isAvailable !== false,
+        },
+      })),
+    }
   } catch (error) {
     return { success: false, message: getErrorMessage(error) }
   }
@@ -117,14 +162,16 @@ export async function addToWishlistAction(
       return { success: false, message: "Missing equipment id." }
     }
 
-    const email = await getSessionEmail()
+    await getSessionEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(`${API_BASE_URL}/wishlist`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ userEmail: email, equipmentId }),
+      body: JSON.stringify({ equipmentId }),
       cache: "no-store",
     })
 
@@ -155,11 +202,16 @@ export async function removeFromWishlistAction(
       return { success: false, message: "Missing wishlist item id." }
     }
 
-    const email = await getSessionEmail()
+    await getSessionEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/wishlist/${encodeURIComponent(wishlistId)}?userEmail=${encodeURIComponent(email)}`,
-      { method: "DELETE", cache: "no-store" }
+      `${API_BASE_URL}/wishlist/${encodeURIComponent(wishlistId)}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -185,17 +237,16 @@ export async function createEquipmentAction(
   input: EquipmentInput
 ): Promise<ActionResult<Equipment>> {
   try {
-    const owner = await getOwner()
-
+    await getOwner()
+    const token = await getServerAuthToken()
     const response = await fetch(`${API_BASE_URL}/all-equipments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
         ...input,
-        ownerEmail: owner.email,
-        ownerName: owner.name,
       }),
       cache: "no-store",
     })
@@ -226,11 +277,15 @@ export async function getMyEquipmentsAction(): Promise<
   ActionResult<Equipment[]>
 > {
   try {
-    const owner = await getOwner()
+    await getOwner()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/owner-equipments?ownerEmail=${encodeURIComponent(owner.email)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/owner-equipments`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -242,7 +297,6 @@ export async function getMyEquipmentsAction(): Promise<
       }
     }
 
-    // Documents created before the availability toggle existed are available.
     const equipments = (data as Equipment[]).map((equipment) => ({
       ...equipment,
       isAvailable: equipment.isAvailable !== false,
@@ -256,11 +310,15 @@ export async function getMyEquipmentsAction(): Promise<
 
 export async function getOwnerRentalsAction(): Promise<ActionResult<OwnerRental[]>> {
   try {
-    const owner = await getOwner()
+    await getOwner()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/owner-rentals?ownerEmail=${encodeURIComponent(owner.email)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/owner-rentals`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -282,11 +340,15 @@ export async function getCustomerRentalsAction(): Promise<
   ActionResult<CustomerRental[]>
 > {
   try {
-    const email = await getCustomer()
+    await getCustomer()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/customer-rentals?customerEmail=${encodeURIComponent(email)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/customer-rentals`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -309,7 +371,8 @@ export async function changeOwnerRentalStatusAction(
   rentalStatus: OwnerRentalStatus
 ): Promise<ActionResult<OwnerRental>> {
   try {
-    const owner = await getOwner()
+    await getOwner()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
       `${API_BASE_URL}/owner-rentals/${encodeURIComponent(id)}/status`,
@@ -317,8 +380,9 @@ export async function changeOwnerRentalStatusAction(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ rentalStatus, ownerEmail: owner.email }),
+        body: JSON.stringify({ rentalStatus }),
         cache: "no-store",
       }
     )
@@ -363,9 +427,8 @@ export async function updateEquipmentAction(
       return { success: false, message: "Missing equipment id." }
     }
 
-    const owner = await getOwner()
+    await getOwner()
 
-    // Only whitelisted fields are forwarded; the owner email comes from the session and status is not editable by owners.
     const changes: Record<string, unknown> = {}
 
     for (const field of EQUIPMENT_UPDATE_FIELDS) {
@@ -378,14 +441,16 @@ export async function updateEquipmentAction(
       return { success: false, message: "There is nothing to update." }
     }
 
+    const token = await getServerAuthToken()
     const response = await fetch(
       `${API_BASE_URL}/all-equipments/${encodeURIComponent(id)}`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ ...changes, ownerEmail: owner.email }),
+        body: JSON.stringify({ ...changes }),
         cache: "no-store",
       }
     )
@@ -420,11 +485,16 @@ export async function deleteEquipmentAction(
       return { success: false, message: "Missing equipment id." }
     }
 
-    const owner = await getOwner()
+    await getOwner()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/all-equipments/${encodeURIComponent(id)}?ownerEmail=${encodeURIComponent(owner.email)}`,
-      { method: "DELETE", cache: "no-store" }
+      `${API_BASE_URL}/all-equipments/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -451,6 +521,7 @@ export async function uploadEquipmentImageAction(
 ): Promise<ActionResult<string>> {
   try {
     await getOwner()
+    const token = await getServerAuthToken()
 
     const file = formData.get("file")
 
@@ -475,6 +546,7 @@ export async function uploadEquipmentImageAction(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ image }),
       cache: "no-store",
@@ -500,11 +572,15 @@ export async function uploadEquipmentImageAction(
 
 export async function getAllUsersAction(): Promise<ActionResult<AdminUser[]>> {
   try {
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/all-users?adminEmail=${encodeURIComponent(adminEmail)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/all-users`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -568,11 +644,15 @@ export async function getAllEquipmentsAdminAction(): Promise<
   ActionResult<Equipment[]>
 > {
   try {
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/admin-equipments?adminEmail=${encodeURIComponent(adminEmail)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/admin-equipments`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -604,7 +684,8 @@ export async function changeEquipmentStatusAction(
       return { success: false, message: "Invalid status." }
     }
 
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
       `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}/status`,
@@ -612,8 +693,9 @@ export async function changeEquipmentStatusAction(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ status, adminEmail }),
+        body: JSON.stringify({ status }),
         cache: "no-store",
       }
     )
@@ -642,9 +724,9 @@ export async function adminUpdateEquipmentAction(
       return { success: false, message: "Missing equipment id." }
     }
 
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
-    // Only whitelisted fields are forwarded; `status` is not one of them.
     const changes: Record<string, unknown> = {}
 
     for (const field of EQUIPMENT_UPDATE_FIELDS) {
@@ -663,8 +745,9 @@ export async function adminUpdateEquipmentAction(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ ...changes, adminEmail }),
+        body: JSON.stringify({ ...changes }),
         cache: "no-store",
       }
     )
@@ -692,11 +775,16 @@ export async function adminDeleteEquipmentAction(
       return { success: false, message: "Missing equipment id." }
     }
 
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}?adminEmail=${encodeURIComponent(adminEmail)}`,
-      { method: "DELETE", cache: "no-store" }
+      `${API_BASE_URL}/admin-equipments/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -718,11 +806,15 @@ export async function getAllRentalsAdminAction(): Promise<
   ActionResult<AdminRental[]>
 > {
   try {
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/admin-rentals?adminEmail=${encodeURIComponent(adminEmail)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/admin-rentals`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -762,7 +854,8 @@ export async function changeRentalStatusAction(
       return { success: false, message: "Invalid rental status." }
     }
 
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
       `${API_BASE_URL}/admin-rentals/${encodeURIComponent(id)}/status`,
@@ -770,8 +863,9 @@ export async function changeRentalStatusAction(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ rentalStatus, adminEmail }),
+        body: JSON.stringify({ rentalStatus }),
         cache: "no-store",
       }
     )
@@ -793,11 +887,15 @@ export async function changeRentalStatusAction(
 
 export async function getAdminStatsAction(): Promise<ActionResult<AdminStats>> {
   try {
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/admin-stats?adminEmail=${encodeURIComponent(adminEmail)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/admin-stats`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
@@ -817,11 +915,15 @@ export async function getAdminStatsAction(): Promise<ActionResult<AdminStats>> {
 
 export async function getOwnerStatsAction(): Promise<ActionResult<OwnerStats>> {
   try {
-    const owner = await getOwner()
+    await getOwner()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
-      `${API_BASE_URL}/owner-stats?ownerEmail=${encodeURIComponent(owner.email)}`,
-      { cache: "no-store" }
+      `${API_BASE_URL}/owner-stats`,
+      {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }
     )
 
     const data = await response.json().catch(() => null)
