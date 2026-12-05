@@ -88,20 +88,19 @@ function UserAvatar({
 
 // usePathname suspends on non-prerendered dynamic routes, so the hook lives in a child the layout can stream.
 function NavbarWithPathname() {
-  const pathname = usePathname();
-
-  return <NavbarFrame isHomePage={pathname === "/"} />;
+  usePathname();
+  return <NavbarFrame />;
 }
 
 export default function Navbar() {
   return (
-    <Suspense fallback={<NavbarFrame isHomePage={false} />}>
+    <Suspense fallback={<NavbarFrame />}>
       <NavbarWithPathname />
     </Suspense>
   );
 }
 
-function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
+function NavbarFrame() {
   const [isOpen, setIsOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -113,7 +112,6 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
   const isLoggedIn = Boolean(user);
   const accountLinks = getAccountLinks(user?.role);
 
-  // Sign Out Function
   const handleSignOut = async () => {
     if (signingOut) return;
 
@@ -143,11 +141,7 @@ function NavbarFrame({ isHomePage }: { isHomePage: boolean }) {
 
   return (
     <header
-      className={`top-0 left-0 z-50 w-full border-b ${
-        isHomePage
-          ? "absolute border-white/15 bg-black/40 backdrop-blur-sm"
-          : "sticky border-white/10 bg-[#0b0f1c] shadow-lg"
-      }`}
+      className="sticky top-0 left-0 z-50 w-full border-b border-white/10 bg-[#0b0f1c] shadow-lg"
     >
 
       <nav className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-5 md:px-10 lg:px-16">
