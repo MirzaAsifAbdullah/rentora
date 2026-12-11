@@ -14,7 +14,6 @@ import {
   getWishlist,
   type EquipmentFilters,
 } from "@/lib/fetch"
-
 type EquipmentResultsProps = {
   filters: EquipmentFilters
 }
@@ -40,8 +39,15 @@ export async function EquipmentResults({ filters }: EquipmentResultsProps) {
   }
 
   // One lookup gives every card its saved state, so the hearts never need a request each.
+  const wishlistToken = session?.user
+    ? await auth.api
+        .getToken({ headers: requestHeaders })
+        .then((result) => result?.token ?? null)
+        .catch(() => null)
+    : null
+
   const wishlistItems = session?.user?.email
-    ? await getWishlist(session.user.email).catch(() => [])
+    ? await getWishlist(session.user.email, wishlistToken).catch(() => [])
     : []
 
   const wishlistIds = new Map(

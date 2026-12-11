@@ -495,10 +495,18 @@ export async function getFeaturedEquipment(
   }))
 }
 
-export async function getWishlist(email: string): Promise<WishlistItem[]> {
+/* Bearer header for Express routes protected by verifyToken; null/empty simply omits it. */
+function bearerHeaders(token?: string | null): Record<string, string> | undefined {
+  return token ? { Authorization: `Bearer ${token}` } : undefined
+}
+
+export async function getWishlist(
+  email: string,
+  token?: string | null
+): Promise<WishlistItem[]> {
   const response = await fetch(
     `${API_BASE_URL}/wishlist/${encodeURIComponent(email)}`,
-    { cache: "no-store" }
+    { cache: "no-store", headers: bearerHeaders(token) }
   )
 
   if (!response.ok) {
@@ -516,13 +524,20 @@ export async function getWishlist(email: string): Promise<WishlistItem[]> {
   }))
 }
 
-export async function getEquipmentById(id: string): Promise<Equipment | null> {
+export async function getEquipmentById(
+  id: string,
+  token?: string | null
+): Promise<Equipment | null> {
   const response = await fetch(
     `${API_BASE_URL}/all-equipments/${encodeURIComponent(id)}`,
-    { cache: "no-store" }
+    { cache: "no-store", headers: bearerHeaders(token) }
   )
 
-  if (response.status === 404) {
+  if (response.status === 404 || response.status === 401) {
+    // 401 means the token was missing/expired; surface it as a load failure below.
+    if (response.status === 401) {
+      throw new Error("Unauthorized: please sign in again.")
+    }
     return null
   }
 

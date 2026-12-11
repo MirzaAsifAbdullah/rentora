@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CalendarDays, MapPin, Phone, ShoppingBag } from "lucide-react"
+import Link from "next/link"
+import { CalendarDays, MapPin, Phone, ShoppingBag, ShieldAlert } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -16,7 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { formatPrice, getRentalUnit } from "@/lib/equipment-display"
-import { getAuthToken } from "@/lib/auth-client"
+import { authClient, getAuthToken } from "@/lib/auth-client"
 
 type RentalFormProps = {
   equipmentId: string
@@ -40,6 +41,12 @@ export function RentalForm({
   const [address, setAddress] = useState("")
   const [instructions, setInstructions] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+
+  // Booking is customer-only on the API; surface that before the user submits.
+  const { data: session } = authClient.useSession()
+  const role = (session?.user as { role?: string } | undefined)?.role
+  const isCustomer = role === "customer"
+  const roleBlocked = Boolean(role) && !isCustomer
 
   // null means availability has not been checked yet, so we fall back to total stock.
   const [dateAvailability, setDateAvailability] =
@@ -152,6 +159,13 @@ export function RentalForm({
       return
     }
 
+    if (roleBlocked) {
+      toast.error(
+        "Only customer accounts can book equipment. Sign in with a customer account."
+      )
+      return
+    }
+
     if (effectiveQuantity > maxQuantity) {
       toast.error(`Only ${maxQuantity} unit(s) are available for these dates.`)
       return
@@ -187,6 +201,11 @@ export function RentalForm({
       if (!response.ok) {
         if (response.status === 401) {
           throw new Error("Please sign in again to continue.")
+        }
+        if (response.status === 403) {
+          throw new Error(
+            "Only customer accounts can book equipment. Sign out and sign in with a customer account to rent."
+          )
         }
         throw new Error(data.message || "Payment session creation failed")
       }
@@ -253,6 +272,31 @@ export function RentalForm({
           Fill in the details to request your rental.
         </p>
       </div>
+
+      {roleBlocked ? (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <ShieldAlert
+            className="mt-0.5 size-4 shrink-0 text-amber-600"
+            aria-hidden
+          />
+          <div className="text-sm leading-6 text-amber-800">
+            <p className="font-semibold">
+              Booking is for customer accounts
+            </p>
+            <p className="mt-1">
+              You’re signed in as a{" "}
+              <span className="font-semibold">{role}</span>. Sign out and sign
+              in with a customer account to rent equipment.
+            </p>
+            <Link
+              href="/sign-in"
+              className="mt-2 inline-flex font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700"
+            >
+              Sign in with a customer account
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       <div className="space-y-3">
         <div>
@@ -430,7 +474,11 @@ export function RentalForm({
       <Button
         type="submit"
         disabled={
-          isLoading || !canRent || duration <= 0 || checkingAvailability
+          isLoading ||
+          !canRent ||
+          duration <= 0 ||
+          checkingAvailability ||
+          roleBlocked
         }
         className="h-12 w-full gap-2 rounded-xl bg-[#2b2118] text-sm font-semibold text-white hover:bg-[#5b8c35]"
       >

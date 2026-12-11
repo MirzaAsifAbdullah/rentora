@@ -2,14 +2,16 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { headers } from "next/headers"
-import { notFound, redirect } from "next/navigation"
+import { redirect } from "next/navigation"
 import {
   ArrowLeft,
   Boxes,
   CalendarDays,
   CircleDollarSign,
   MapPin,
+  SearchX,
   Tag,
+  TriangleAlert,
   UserRound,
 } from "lucide-react"
 
@@ -48,13 +50,105 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
     redirect("/sign-in")
   }
 
-  const [equipment, wishlistItems] = await Promise.all([
-    getEquipmentById(id).catch(() => null),
-    getWishlist(session.user.email).catch(() => []),
+  // Express routes (equipment detail, wishlist) are JWT-protected, so fetch the
+  // Better Auth token for this request and send it as a Bearer header.
+  const token = await auth.api
+    .getToken({ headers: requestHeaders })
+    .then((result) => result?.token ?? null)
+    .catch(() => null)
+
+  const [equipmentResult, wishlistItems] = await Promise.all([
+    getEquipmentById(id, token)
+      .then((equipment) => ({ ok: true as const, equipment, error: null }))
+      .catch((error: unknown) => ({
+        ok: false as const,
+        equipment: null,
+        error: error instanceof Error ? error.message : null,
+      })),
+    getWishlist(session.user.email, token).catch(() => []),
   ])
 
+  // The API could not be reached or rejected the request: show a retryable
+  // state with the real reason instead of a misleading 404.
+  if (!equipmentResult.ok) {
+    const unauthorized = equipmentResult.error === "Unauthorized: please sign in again."
+
+    return (
+      <div className="mx-auto max-w-7xl pb-16">
+        <BackLink />
+
+        <Card className="mt-6 max-w-xl rounded-3xl bg-white ring-1 ring-zinc-200/80 shadow-sm">
+          <CardContent className="space-y-4 p-8">
+            <div className="flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <TriangleAlert className="size-6" aria-hidden />
+            </div>
+
+            <h1 className="text-2xl font-bold text-zinc-900">
+              {unauthorized ? "Your session expired" : "Couldn’t load this equipment"}
+            </h1>
+
+            <p className="text-sm leading-6 text-zinc-600">
+              {unauthorized
+                ? "Please sign out and sign in again, then reopen this listing."
+                : "We couldn’t reach the server to fetch this listing. Make sure the API is running, then try again."}
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href={`/equipment/${id}`}
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#5b8c35] px-5 text-sm font-semibold text-white transition hover:bg-[#4c7a2c]"
+              >
+                Try again
+              </Link>
+
+              <Link
+                href="/equipment"
+                className="inline-flex h-10 items-center justify-center rounded-full border border-zinc-200 bg-white px-5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+              >
+                Browse equipment
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const equipment = equipmentResult.equipment
+
+  // The id does not exist in the database.
   if (!equipment) {
-    notFound()
+    return (
+      <div className="mx-auto max-w-7xl pb-16">
+        <BackLink />
+
+        <Card className="mt-6 max-w-xl rounded-3xl bg-white ring-1 ring-zinc-200/80 shadow-sm">
+          <CardContent className="space-y-4 p-8">
+            <div className="flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+              <SearchX className="size-6" aria-hidden />
+            </div>
+
+            <h1 className="text-2xl font-bold text-zinc-900">
+              Equipment not found
+            </h1>
+
+            <p className="text-sm leading-6 text-zinc-600">
+              This listing doesn’t exist or has been removed. It may also have
+              been deleted by its owner or an admin.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/equipment"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#5b8c35] px-5 text-sm font-semibold text-white transition hover:bg-[#4c7a2c]"
+              >
+                Browse equipment
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   const wishlistId = wishlistItems.find(
@@ -65,8 +159,40 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
   const isOwner = equipment.ownerEmail === session.user.email
   const canPreview = isOwner || role === "admin"
 
+  // Not approved yet: only the owner and admins may preview it.
   if (equipment.status !== "approved" && !canPreview) {
-    notFound()
+    return (
+      <div className="mx-auto max-w-7xl pb-16">
+        <BackLink />
+
+        <Card className="mt-6 max-w-xl rounded-3xl bg-white ring-1 ring-zinc-200/80 shadow-sm">
+          <CardContent className="space-y-4 p-8">
+            <div className="flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <TriangleAlert className="size-6" aria-hidden />
+            </div>
+
+            <h1 className="text-2xl font-bold text-zinc-900">
+              Listing not available yet
+            </h1>
+
+            <p className="text-sm leading-6 text-zinc-600">
+              This equipment is still awaiting approval, so it isn’t visible on
+              the public marketplace. Please check back once it has been
+              approved.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/equipment"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#5b8c35] px-5 text-sm font-semibold text-white transition hover:bg-[#4c7a2c]"
+              >
+                Browse equipment
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   const available =
@@ -84,13 +210,7 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
 
   return (
     <div className="mx-auto max-w-7xl pb-16">
-      <Link
-        href="/equipment"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-[#5b8c35]"
-      >
-        <ArrowLeft className="size-4" />
-        Back to equipment
-      </Link>
+      <BackLink />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.85fr)] lg:gap-8">
 
@@ -265,6 +385,18 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
 
       </div>
     </div>
+  )
+}
+
+function BackLink() {
+  return (
+    <Link
+      href="/equipment"
+      className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-[#5b8c35]"
+    >
+      <ArrowLeft className="size-4" />
+      Back to equipment
+    </Link>
   )
 }
 
