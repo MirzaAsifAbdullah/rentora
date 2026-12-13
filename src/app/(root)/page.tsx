@@ -6,6 +6,10 @@ import {
   FeaturedEquipment,
   FeaturedEquipmentSkeleton,
 } from "@/components/allComponents/FeaturedEquipment"
+import { WhyChooseUs } from "@/components/allComponents/WhyChooseUs"
+import { HowItWorks } from "@/components/allComponents/HowItWorks"
+import { ReviewsSection } from "@/components/allComponents/ReviewsSection"
+import { CtaBand } from "@/components/allComponents/CtaBand"
 
 export default function Home() {
   return (
@@ -17,6 +21,14 @@ export default function Home() {
       </Suspense>
 
       <CategorySection />
+
+      <WhyChooseUs />
+
+      <HowItWorks />
+
+      <ReviewsSection />
+
+      <CtaBand />
     </main>
   )
 }
