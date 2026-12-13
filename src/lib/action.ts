@@ -67,10 +67,22 @@ async function getServerAuthToken(): Promise<string | null> {
       headers: await headers(),
       cache: "no-store",
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // Status code only — never the cookies or the response body.
+      console.warn(`[auth] GET /api/auth/token returned ${response.status}`);
+      return null;
+    }
     const data = (await response.json().catch(() => null)) as { token?: string } | null;
-    return data?.token || null;
-  } catch {
+    if (!data?.token) {
+      console.warn("[auth] GET /api/auth/token returned no token");
+      return null;
+    }
+    return data.token;
+  } catch (error) {
+    // Error name only — never headers, cookies or the token.
+    console.error(
+      `[auth] GET /api/auth/token failed: ${error instanceof Error ? error.name : "unknown error"}`
+    );
     return null;
   }
 }
