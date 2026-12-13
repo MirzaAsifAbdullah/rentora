@@ -54,34 +54,16 @@ async function getOwner() {
   }
 }
 
-/* Fetches a JWT (for Express API) using the current session cookies/headers. */
+/* Reads the JWT for the Express API straight from the current request, the same
+   way the equipment detail page does — no extra HTTP hop that could fail. */
 async function getServerAuthToken(): Promise<string | null> {
   try {
-    const baseURL =
-      process.env.BETTER_AUTH_URL ||
-      (process.env.NODE_ENV === "development"
-        ? "http://localhost:3000"
-        : "");
-    const response = await fetch(`${baseURL}/api/auth/token`, {
-      method: "GET",
-      headers: await headers(),
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      // Status code only — never the cookies or the response body.
-      console.warn(`[auth] GET /api/auth/token returned ${response.status}`);
-      return null;
-    }
-    const data = (await response.json().catch(() => null)) as { token?: string } | null;
-    if (!data?.token) {
-      console.warn("[auth] GET /api/auth/token returned no token");
-      return null;
-    }
-    return data.token;
+    const result = await auth.api.getToken({ headers: await headers() });
+    return result?.token ?? null;
   } catch (error) {
     // Error name only — never headers, cookies or the token.
     console.error(
-      `[auth] GET /api/auth/token failed: ${error instanceof Error ? error.name : "unknown error"}`
+      `[auth] getToken failed: ${error instanceof Error ? error.name : "unknown error"}`
     );
     return null;
   }
