@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Eye,
@@ -18,6 +19,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,7 +45,7 @@ export default function SignUpPage() {
     setLoading(true);
 
     try {
-      const { data, error } = await authClient.signUp.email({
+      const { error } = await authClient.signUp.email({
         name,
         email,
         password,
@@ -58,7 +60,8 @@ export default function SignUpPage() {
 
       toast.success("Account created successfully!");
 
-      console.log("Registration successful:", data);
+      // Better Auth signs the new user in automatically, so go straight home.
+      router.push("/");
     } catch (error) {
       console.error("Signup error:", error);
       toast.error("Something went wrong. Please try again.");
@@ -73,7 +76,7 @@ export default function SignUpPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/",
       });
 
       if (error) {
