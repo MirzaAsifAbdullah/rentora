@@ -74,16 +74,20 @@ export async function FeaturedEquipment() {
     )
   }
 
-  const wishlistToken = session?.user
+  // Only customers own a wishlist, so other roles skip the request entirely.
+  const canWishlist = session?.user?.role === "customer"
+
+  const wishlistToken = canWishlist
     ? await auth.api
         .getToken({ headers: requestHeaders })
         .then((result) => result?.token ?? null)
         .catch(() => null)
     : null
 
-  const wishlistItems = session?.user?.email
-    ? await getWishlist(session.user.email, wishlistToken).catch(() => [])
-    : []
+  const wishlistItems =
+    canWishlist && session?.user?.email
+      ? await getWishlist(session.user.email, wishlistToken).catch(() => [])
+      : []
 
   const wishlistIds = new Map(
     wishlistItems.map((item) => [item.equipmentId, item._id])

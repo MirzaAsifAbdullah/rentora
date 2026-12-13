@@ -28,6 +28,13 @@ export function FavoriteButton({
   const [wishlistId, setWishlistId] = useState(initialWishlistId)
   const [saving, setSaving] = useState(false)
 
+  const role = (session?.user as { role?: string } | undefined)?.role
+
+  // The wishlist API is customer-only, so other roles never see the heart.
+  if (role === "owner" || role === "admin") {
+    return null
+  }
+
   const saved = Boolean(wishlistId)
 
   async function handleClick() {

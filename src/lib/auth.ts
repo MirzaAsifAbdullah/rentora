@@ -43,31 +43,47 @@ const mongoClient = {
   db: (name?: string) => connectClient().db(name ?? DB_NAME),
 } as unknown as MongoClient;
 
+
 export const auth = betterAuth({
-      emailAndPassword: { 
-    enabled: true, 
-  }, 
-  plugins: [jwt()],
-  user:{
-    additionalFields: {
-        role:{
-            type:["admin","owner","customer"],
-            input:false,
-            defaultValue:"customer"
-        },
-        phone:{
-            type:"string",
-            input:true,
-            defaultValue:""
-        },
-        address:{
-            type:"string",
-            input:true,
-            defaultValue:""
-        }
-        
-    }
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+
+  emailAndPassword: {
+    enabled: true,
   },
+
+  plugins: [
+    jwt({
+      jwt: {
+        definePayload: ({ user }) => ({
+          id: user.id,
+          email: user.email,
+          role: user.role,
+        }),
+      },
+    }),
+  ],
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        input: false,
+        defaultValue: "customer",
+      },
+      phone: {
+        type: "string",
+        input: true,
+        defaultValue: "",
+      },
+      address: {
+        type: "string",
+        input: true,
+        defaultValue: "",
+      },
+    },
+  },
+
   database: mongodbAdapter(db, {
     client: mongoClient,
   }),

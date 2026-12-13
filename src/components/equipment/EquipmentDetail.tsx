@@ -57,6 +57,9 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
     .then((result) => result?.token ?? null)
     .catch(() => null)
 
+  // Only customers own a wishlist, so other roles skip the request entirely.
+  const canWishlist = (session.user as { role?: string }).role === "customer"
+
   const [equipmentResult, wishlistItems] = await Promise.all([
     getEquipmentById(id, token)
       .then((equipment) => ({ ok: true as const, equipment, error: null }))
@@ -65,7 +68,9 @@ export async function EquipmentDetail({ params }: EquipmentDetailProps) {
         equipment: null,
         error: error instanceof Error ? error.message : null,
       })),
-    getWishlist(session.user.email, token).catch(() => []),
+    canWishlist
+      ? getWishlist(session.user.email, token).catch(() => [])
+      : Promise.resolve([]),
   ])
 
   // The API could not be reached or rejected the request: show a retryable

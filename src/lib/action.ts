@@ -623,7 +623,8 @@ export async function changeUserRoleAction(
       return { success: false, message: "Invalid role." }
     }
 
-    const adminEmail = await getAdminEmail()
+    await getAdminEmail()
+    const token = await getServerAuthToken()
 
     const response = await fetch(
       `${API_BASE_URL}/all-users/${encodeURIComponent(userId)}/role`,
@@ -631,8 +632,9 @@ export async function changeUserRoleAction(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ role, adminEmail }),
+        body: JSON.stringify({ role }),
         cache: "no-store",
       }
     )
