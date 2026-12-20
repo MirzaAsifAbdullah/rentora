@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { connection } from "next/server"
 import { headers } from "next/headers"
 import { ArrowRightIcon, PackageSearchIcon, RefreshCwIcon } from "lucide-react"
 import { cn } from "cn"
@@ -13,6 +14,15 @@ import { getFeaturedEquipment, getWishlist } from "@/lib/fetch"
 const FEATURED_LIMIT = 6
 
 export async function FeaturedEquipment() {
+  /*
+   * Opt this subtree out of the prerender pass: the session lookup below runs
+   * Better Auth, which stamps Date.now()/new Date() while it signs cookies and
+   * JWTs. Without this, `cacheComponents` fails the prerender with
+   * "unstable value while prerendering" even though headers() is read first.
+   * The static shell still renders; this block streams in per request.
+   */
+  await connection()
+
   const requestHeaders = await headers()
 
   const [itemsResult, sessionResult] = await Promise.allSettled([

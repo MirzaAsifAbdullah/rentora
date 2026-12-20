@@ -1,6 +1,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { connection } from "next/server"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import {
@@ -40,6 +41,11 @@ type EquipmentDetailProps = {
 
 export async function EquipmentDetail({ params }: EquipmentDetailProps) {
   const { id } = await params
+
+  // Opt out of the prerender pass: the session/token lookups below run Better
+  // Auth, which stamps Date.now()/new Date() while signing. cacheComponents
+  // rejects that as an unstable value, so this block is rendered per request.
+  await connection()
 
   const requestHeaders = await headers()
   const session = await auth.api

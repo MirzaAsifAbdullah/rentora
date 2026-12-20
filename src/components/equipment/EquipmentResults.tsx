@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { connection } from "next/server"
 import { headers } from "next/headers"
 import { PackageSearchIcon, RefreshCwIcon, SearchXIcon } from "lucide-react"
 
@@ -19,6 +20,11 @@ type EquipmentResultsProps = {
 }
 
 export async function EquipmentResults({ filters }: EquipmentResultsProps) {
+  // Opt out of the prerender pass: Better Auth's session lookup stamps
+  // Date.now()/new Date() while signing, which cacheComponents rejects as an
+  // unstable value. This subtree streams per request instead.
+  await connection()
+
   const requestHeaders = await headers()
 
   const [listResult, sessionResult] = await Promise.allSettled([

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { useOAuthErrorToast } from "@/hooks/use-oauth-error";
 import { toast } from "sonner";
 
 export default function SignUpPage() {
@@ -24,6 +25,9 @@ export default function SignUpPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Google round-trip failures come back as ?error=... on this page.
+  useOAuthErrorToast();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,16 +80,20 @@ export default function SignUpPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        // Google creates the account on first use; land on the dashboard so
+        // the role redirect picks the right home for the new customer.
+        callbackURL: "/dashboard",
       });
 
       if (error) {
         toast.error(error.message || "Google sign up failed!");
+        setGoogleLoading(false);
       }
+      // On success the browser is already navigating to Google, so the
+      // button stays in its loading state until the page unloads.
     } catch (error) {
       console.error("Google signup error:", error);
       toast.error("Something went wrong. Please try again.");
-    } finally {
       setGoogleLoading(false);
     }
   };

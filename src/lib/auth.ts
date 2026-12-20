@@ -6,12 +6,7 @@ import { jwt } from "better-auth/plugins";
 const MONGODB_URI = process.env.MONGODB_URI as string;
 const DB_NAME = "rentora";
 
-/*
- * The driver closes a MongoClient for good the moment connect() fails, and it
- * never retries on that instance. So we own the connection ourselves: a failed
- * attempt rejects OUR promise, we drop that client, and the next request builds
- * a fresh one. Nothing internal to the driver is used.
- */
+
 let client: MongoClient | null = null;
 
 function connectClient(): MongoClient {
@@ -50,6 +45,30 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+  },
+
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+
+  account: {
+    accountLinking: {
+      /*
+       * This app never verifies emails (by design), so every password-created
+       * row has emailVerified: false. Better Auth refuses to link a Google
+       * identity to such a row unless this gate is lowered, and users would
+       * hit "account not linked" the first time they press Continue with
+       * Google. Google already proved ownership of the address, so linking
+       * here is safe for our own users — the trade-off is the usual
+       * unverified-pre-registration one, which is inherent to shipping
+       * without email verification.
+       */
+      requireLocalEmailVerified: false,
+      trustedProviders: ["google"],
+    },
   },
 
   plugins: [
