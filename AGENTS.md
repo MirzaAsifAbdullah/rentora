@@ -50,6 +50,7 @@ Equipment-rental platform (Next 16 App Router) talking to a separate Express API
 - Class merging uses the `cn` package (compiled clsx + tailwind-merge): `import { cn } from "cn"`. shadcn files import from `"cn"` directly; `src/lib/utils.ts` only re-exports it.
 - Tailwind v4 is CSS-first: theme and tokens live in `src/app/globals.css`; there is no `tailwind.config.*` or PostCSS config. CSS runs through the `@tailwindcss/turbopack` loader set in `next.config.ts` — do not add `@tailwindcss/postcss`.
 - Brand accent is hard-coded as `#80bd50` (hover `#6da640`); shadcn theme tokens are neutral. Hero/nav buttons override radius (`rounded-none`) and size inline.
+- **Two toast libraries are mounted.** `sonner` (`<Toaster />`, bottom-right) drives almost every toast; `react-toastify` (`<ToastContainer position="top-center">`, CSS imported in `layout.tsx`) is used **only** by sign-in (`src/app/(Auth)/sign-in/page.tsx`) and sign-out (`Navbar.tsx`, `AppSidebar.tsx`). In those three files `toast` is imported from `react-toastify`, everywhere else from `sonner`. Keep the two container positions apart so they never stack.
 - Font wiring is incomplete: `layout.tsx` exposes Geist as `--font-geist-sans`, but `globals.css` maps `--font-sans` to itself, so `font-sans` does not resolve to Geist. Fix the theme variable if typography matters.
 
 ## Next.js 16 specifics

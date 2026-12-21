@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "react-toastify";
 import { Toaster } from "@/components/ui/sonner";
 
 
@@ -26,7 +28,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}
+        {/* sonner drives every toast except sign-in/sign-out, which use react-toastify.
+            It sits top-centre so the two containers never stack on top of each other. */}
         <Toaster />
+        <ToastContainer
+          position="top-center"
+          autoClose={3500}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="light"
+        />
       </body>
     </html>
   );

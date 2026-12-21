@@ -19,7 +19,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "react-toastify"
 
 import {
   Sidebar,

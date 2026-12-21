@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
@@ -21,10 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  createEquipmentAction,
-  uploadEquipmentImageAction,
-} from "@/lib/action"
+import { createEquipmentAction } from "@/lib/action"
 import { useSession } from "@/lib/auth-client"
 import {
   EQUIPMENT_CATEGORIES,
@@ -39,80 +36,19 @@ import {
 export default function AddEquipmentPage() {
   const { data: session, isPending } = useSession()
 
-  const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageUrl, setImageUrl] = useState("")
-  const [preview, setPreview] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  const objectUrlRef = useRef<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const ownerEmail = session?.user?.email ?? ""
   const isOwner = session?.user?.role === "owner"
-  const previewSrc = preview ?? (imageUrl.trim() ? imageUrl.trim() : null)
+  const previewSrc = imageUrl.trim() ? imageUrl.trim() : null
 
   function clearImageState() {
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current)
-      objectUrlRef.current = null
-    }
-
-    setImageFile(null)
-    setImageUrl("")
-    setPreview(null)
-  }
-
-  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null
-
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current)
-      objectUrlRef.current = null
-    }
-
-    if (!file) {
-      setImageFile(null)
-      setPreview(null)
-      return
-    }
-
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose a valid image file.")
-      event.target.value = ""
-      setImageFile(null)
-      setPreview(null)
-      return
-    }
-
-    if (file.size > 7 * 1024 * 1024) {
-      toast.error("Image is too large. Please choose a file under 7 MB.")
-      event.target.value = ""
-      setImageFile(null)
-      setPreview(null)
-      return
-    }
-
-    objectUrlRef.current = URL.createObjectURL(file)
-    setImageFile(file)
-    setPreview(objectUrlRef.current)
     setImageUrl("")
   }
 
   function handleImageUrlChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value
-
-    if (value.trim() && objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current)
-      objectUrlRef.current = null
-      setImageFile(null)
-      setPreview(null)
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""
-      }
-    }
-
-    setImageUrl(value)
+    setImageUrl(event.target.value)
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -154,29 +90,15 @@ export default function AddEquipmentPage() {
       return
     }
 
-    if (!imageFile && !imageUrl.trim()) {
-      toast.error("Please upload an equipment image or paste an image URL.")
+    if (!imageUrl.trim()) {
+      toast.error("Please add an image URL for the equipment.")
       return
     }
 
     setSubmitting(true)
 
     try {
-      let image = imageUrl.trim()
-
-      if (imageFile) {
-        const uploadData = new FormData()
-        uploadData.append("file", imageFile)
-
-        const upload = await uploadEquipmentImageAction(uploadData)
-
-        if (!upload.success) {
-          toast.error(upload.message)
-          return
-        }
-
-        image = upload.data
-      }
+      const image = imageUrl.trim()
 
       const payload: EquipmentInput = {
         name,
@@ -430,12 +352,12 @@ export default function AddEquipmentPage() {
           <div className="space-y-5 border-t p-5 sm:p-6">
             <SectionTitle
               title="Equipment image"
-              description="Upload a photo (stored with ImgBB) or paste a direct image URL."
+              description="Paste a direct link to a photo of the equipment. The listing is saved with this URL."
             />
 
             <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
               <div className="relative aspect-square overflow-hidden rounded-xl border border-dashed bg-muted/30">
-                {previewSrc ? (
+                {previewSrc && /^https?:\/\//i.test(previewSrc) ? (
                   <Image
                     src={previewSrc}
                     alt="Equipment preview"
@@ -453,34 +375,12 @@ export default function AddEquipmentPage() {
               </div>
 
               <div className="space-y-3">
-                <Field label="Upload image" htmlFor="imageFile">
-                  <Input
-                    id="imageFile"
-                    name="imageFile"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    onChange={handleFileChange}
-                    ref={fileInputRef}
-                    className="h-auto py-1.5 file:mr-3 file:rounded-md file:bg-muted file:px-2 file:py-1 file:text-xs"
-                  />
-                </Field>
-
-                <p className="text-xs text-muted-foreground">
-                  JPG, PNG, WebP or GIF, up to 7 MB.
-                </p>
-
-                <div className="relative py-1">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center">
-                    <span className="bg-card px-2 text-xs uppercase text-muted-foreground">
-                      or use a URL
-                    </span>
-                  </div>
-                </div>
-
-                <Field label="Direct image URL" htmlFor="imageUrl">
+                <Field
+                  label="Image URL"
+                  htmlFor="imageUrl"
+                  required
+                  hint="Must be a publicly reachable JPG, PNG, WebP or GIF link (for example an ImgBB image URL)."
+                >
                   <Input
                     id="imageUrl"
                     name="imageUrl"
@@ -488,6 +388,7 @@ export default function AddEquipmentPage() {
                     placeholder="https://example.com/equipment.jpg"
                     value={imageUrl}
                     onChange={handleImageUrlChange}
+                    required
                   />
                 </Field>
               </div>
